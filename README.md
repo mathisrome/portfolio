@@ -1,1 +1,31 @@
 # portfolio
+
+Portfolio de Mathis Rome, développeur Symfony. Vite, TypeScript, WebGL natif et Lenis ; le site compilé est statique.
+
+```bash
+npm install
+npm run dev
+npm run build
+```
+
+## Comment ça marche
+
+La page ne défile pas : `.stage` est fixe et le scroll fait avancer un temps `t`. Un geste (molette, trackpad, doigt ou clavier) avance d'une seule scène, quelle que soit sa force : `step`, dans `main.ts`, va au point de repos voisin (`rests`, dans `timeline.ts`).
+
+- `src/timeline.ts` : tout le parcours (étoffes, cadrages du nom, textes, étapes des projets).
+- `src/cloth.ts` : le shader des étoffes (veston rayé, satin, popeline, chevron anthracite) et de son faisceau.
+- `src/word.ts` : ROME, tracés vectoriels, l'ouverture et l'écran de passage affiché à chaque clic du menu.
+- `src/letters.ts` : les tracés, issus de Syncopate Bold (Apache 2.0).
+- `index.html` : tous les textes.
+
+## À compléter
+
+- `public/portrait.webp` : portrait détouré en noir et blanc, à remplacer pour changer de photo.
+- `public/axignis.webp`, `public/pantry-scan.webp`, `public/pantry-liste.webp` : captures des applications, en gris, prises sur des copies locales avec des données fictives.
+- Autres projets.
+
+## Mise en ligne
+
+Indiquer l'adresse publique du site dans `.env` (`VITE_SITE_URL`) : LinkedIn et les messageries en ont besoin pour afficher l'image de partage (`public/partage.jpg`).
+
+Sur un écran trop bas pour une scène (téléphone à l'horizontale, fort zoom), le site devient une page qui défile : classe `is-doc`, fonction `flatten` dans `main.ts`.

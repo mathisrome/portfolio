@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mathis Rome, développeur Symfony</title>
+    <meta name="description" content="Je suis Mathis Rome, développeur Symfony à Lyon. Découvrez mes projets, Axignis et Pantry Stock, et mon parcours." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="Mathis Rome, développeur Symfony" />
+    <meta property="og:description" content="Je suis développeur Symfony à Lyon. Découvrez mes projets, Axignis et Pantry Stock, et mon parcours." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:image" content="%VITE_SITE_URL%/partage.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ROME, en lettres blanches sur un costume rayé noir" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <script>document.documentElement.classList.add('js')</script>
+    <!-- Rien ne s'affiche avant la mise en forme : sinon la page brute, photo comprise, apparaît un instant. -->
+    <style>html { background: #000; } .js .stage { visibility: hidden; }</style>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="stage">
+      <canvas id="etoffe" aria-hidden="true"></canvas>
+      <canvas id="nom" aria-hidden="true"></canvas>
+
+      <header>
+        <nav aria-label="Chapitres">
+          <a href="#rencontre" data-chapter="rencontre" data-hint="Qui je suis" aria-label="Rencontre"><b>R</b><em aria-hidden="true"><u>encontre</u></em><span>Rencontre</span></a>
+          <a href="#ouvrages" data-chapter="ouvrages" data-hint="Mes projets" aria-label="Ouvrages"><b>O</b><em aria-hidden="true"><u>uvrages</u></em><span>Ouvrages</span></a>
+          <a href="#metier" data-chapter="metier" data-hint="Mon parcours" aria-label="Métier"><b>M</b><em aria-hidden="true"><u>étier</u></em><span>Métier</span></a>
+          <a href="#ensemble" data-chapter="ensemble" data-hint="Mon e-mail" aria-label="Écrire"><b data-accent>E</b><em aria-hidden="true"><u>crire</u></em><span>Écrire</span></a>
+        </nav>
+        <div class="out"><a href="https://github.com/mathisrome">GitHub</a><a href="#ensemble">Contact</a><button class="open" type="button" aria-haspopup="dialog">Menu</button></div>
+      </header>
+
+      <!-- Sur téléphone, toucher R O M E ouvre le menu en grand : les initiales y composent toujours le nom. -->
+      <dialog class="menu" aria-label="Menu">
+        <button type="button" class="close">Fermer</button>
+        <nav aria-label="Menu">
+          <a href="#rencontre">Rencontre<small>Qui je suis</small></a>
+          <a href="#ouvrages">Ouvrages<small>Mes projets</small></a>
+          <a href="#metier">Métier<small>Mon parcours</small></a>
+          <a href="#ensemble">Écrire<small>Mon e-mail</small></a>
+        </nav>
+        <a class="link" href="https://github.com/mathisrome">Voir mon profil GitHub</a>
+      </dialog>
+
+      <!-- La ligne du bas, découpée par chapitre. Le menu mène aux mêmes scènes au clavier. -->
+      <div class="marks" aria-hidden="true"></div>
+
+      <main>
+        <section class="panel panel--hero" id="accueil">
+          <h1>Mathis Rome, développeur&nbsp;Symfony</h1>
+          <p class="hint">Faites défiler</p>
+        </section>
+
+        <figure class="panel panel--portrait" id="portrait">
+          <img src="/portrait.webp" width="1630" height="977" alt="Mathis Rome jouant de la guitare, en noir et blanc">
+        </figure>
+
+        <section class="panel panel--meet" id="rencontre">
+          <h2>Je construis la partie que vous ne voyez pas.</h2>
+          <p>Je suis spécialisé en Symfony, un outil pour créer des applications web en PHP. Je conçois ce qui les fait fonctionner&nbsp;: les données, les règles et les droits d’accès. En dehors du code, je joue de la guitare.</p>
+          <dl>
+            <div><dt>Serveur</dt><dd>PHP 8, Symfony, Doctrine, PostgreSQL</dd></div>
+            <div><dt>Interface</dt><dd>Twig, Live Components, Turbo, TypeScript</dd></div>
+            <div><dt>Mise en ligne</dt><dd>Docker, FrankenPHP, GitHub Actions</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel panel--work panel--shot" id="ouvrages">
+          <h2>Axignis</h2>
+          <div>
+            <p>Axignis aide les exploitants à suivre la sécurité incendie de leurs bâtiments&nbsp;: les vérifications, les problèmes à corriger et le nombre de personnes à prévoir. J’en ai conçu seul la première version, sans IA, pour une entreprise. Aujourd’hui, je pilote son évolution avec l’aide de l’IA.</p>
+            <p class="meta">2026. Symfony 7.4, Live Components, Doctrine, FrankenPHP. Les données affichées sont fictives.</p>
+          </div>
+          <figure class="screen"><picture><source media="(max-aspect-ratio: 9/10) and (max-width: 599px)" srcset="/axignis-mobile.webp" width="900" height="1754"><img src="/axignis.webp" width="2000" height="1356" alt="Le tableau de bord d’Axignis : les effectifs d’un centre commercial, par bâtiment, par niveau et par boutique"></picture></figure>
+        </section>
+
+        <section class="panel panel--work panel--rules" id="calcul">
+          <h2>Combien de personnes dans un centre commercial&nbsp;?</h2>
+          <div class="story">
+            <p>Le règlement de sécurité incendie indique comment calculer l’effectif de chaque local, <span class="nb">c’est-à-dire</span> le nombre de personnes à prévoir, selon sa surface ou son nombre de places.</p>
+            <p>J’ai enregistré ces dizaines de règles dans la base de données plutôt que dans le code&nbsp;: l’administrateur peut les compléter ou les corriger sans faire appel à un développeur.</p>
+          </div>
+          <table class="count" aria-label="Exemple fictif de calcul d’effectif pour un niveau">
+            <thead><tr><th scope="col">Exemple fictif</th><th scope="col">Règle enregistrée</th><th scope="col">Effectif</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Boutique <small>90&nbsp;m²</small></th><td><span>1 personne pour 3&nbsp;m²</span></td><td>30</td></tr>
+              <tr><th scope="row">Cinéma <small>120&nbsp;places</small></th><td><span>1 personne par place</span></td><td>120</td></tr>
+              <tr><th scope="row">Restaurant <small>60&nbsp;m²</small></th><td><span>1 personne par m²</span></td><td>60</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total du niveau</th><td>210</td></tr></tfoot>
+          </table>
+        </section>
+
+        <section class="panel panel--work panel--chain" id="chaine">
+          <h2>Comment l’IA participe au développement d’Axignis</h2>
+          <p class="role">Une fois la première version d’Axignis en place, j’ai conçu sur GitHub le cadre dans lequel Claude, l’IA d’Anthropic, développe la suite.</p>
+          <ol class="phases">
+            <li data-phase="1"><button type="button">Besoin</button></li>
+            <li data-phase="2"><button type="button">Développement</button></li>
+            <li data-phase="3"><button type="button">Relecture</button></li>
+            <li data-phase="4"><button type="button">Mise en ligne</button></li>
+          </ol>
+          <ol class="details">
+            <li data-phase="1">
+              <h3>Besoin</h3>
+              <div class="vue vue--talk" aria-hidden="true">
+                <span>L’expert</span><q>Préviens-moi avant les vérifications.</q>
+                <span>Claude</span><q>Combien de jours avant&nbsp;?</q>
+                <span>L’expert</span><q>Trente jours.</q>
+                <span>Demande</span><b>Prévenir trente jours avant chaque vérification.</b>
+              </div>
+              <p>Un expert en sécurité incendie décrit son besoin avec ses propres mots. J’ai préparé l’entretien que Claude mène avec lui avant de rédiger la demande. Tant qu’une question reste sans réponse, rien n’est lancé.</p>
+            </li>
+            <li data-phase="2">
+              <h3>Développement</h3>
+              <div class="vue vue--branch" aria-hidden="true">
+                <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 9H100"/><path d="M8 9C18 9 14 28 24 28H76C86 28 82 9 92 9"/></svg>
+                <span class="main">Le projet</span>
+                <span class="stop" style="--x:27%">Développer</span><span class="stop" style="--x:50%">Tester</span><span class="stop" style="--x:73%">Analyser</span>
+              </div>
+              <p>Claude développe chaque demande dans une copie isolée du projet. Il doit respecter mes conventions, puis présenter les résultats des tests et des analyses du code.</p>
+            </li>
+            <li data-phase="3">
+              <h3>Relecture</h3>
+              <div class="vue vue--checks" aria-hidden="true"><span class="check"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>Le code</span><span class="check"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>La sécurité</span><span class="check"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>L’interface</span><span class="check"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>Les critères<em>vérifiés sur GitHub</em></span></div>
+              <p>Claude relit ensuite son travail trois fois, selon mes règles&nbsp;: le code, la sécurité, puis l’interface, dans un vrai navigateur. Sur GitHub, une dernière relecture vérifie que chaque critère de la demande est contrôlé par un test automatique.</p>
+            </li>
+            <li data-phase="4">
+              <h3>Mise en ligne</h3>
+              <div class="vue vue--risk" aria-hidden="true">
+                <span>Risque faible</span><span>Risque moyen</span><span>Risque élevé</span>
+                <svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M0 15C50 15 50 30 100 30"/><path d="M0 45C50 45 50 30 100 30"/><path d="M0 75H100"/></svg>
+                <b>Claude met en ligne</b><b>Le dirigeant décide</b>
+              </div>
+              <p>C’est moi qui ai fixé la règle, selon le risque de chaque modification. S’il est faible ou moyen et que tous les contrôles sont validés, Claude peut mettre en ligne. S’il est élevé, c’est le dirigeant de l’entreprise qui décide.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="panel panel--work panel--shot" id="pantry-stock">
+          <h2>Pantry Stock</h2>
+          <div>
+            <p>Pantry Stock aide à suivre le contenu du garde-manger depuis un téléphone. Il suffit de scanner le code-barres d’un produit pour l’ajouter au stock.</p>
+            <p class="meta">2026. Symfony 8, Live Components, FrankenPHP, PostgreSQL.</p>
+            <a class="link" href="https://github.com/mathisrome/pantry-stock">Voir Pantry Stock sur GitHub</a>
+          </div>
+          <figure class="phones">
+            <img src="/pantry-scan.webp" width="800" height="1674" alt="Pantry Stock lit un code-barres avec l’appareil photo du téléphone">
+            <img src="/pantry-liste.webp" width="800" height="1446" alt="La liste des produits du garde-manger, avec leurs quantités">
+          </figure>
+        </section>
+
+        <section class="panel panel--work panel--scan" id="scan">
+          <h2>Que se passe-t-il quand on scanne un produit&nbsp;?</h2>
+          <div class="flow">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12H77"/><path d="M46 12C51 12 47 57 52 57H77"/><path d="M66 57C71 57 67 12 72 12"/></svg>
+            <ol>
+              <li style="--x:0%;--y:12%">Le téléphone lit le code-barres et l’envoie au serveur.</li>
+              <li style="--x:25%;--y:12%">Le serveur cherche le produit dans sa base de données.</li>
+              <li class="side" style="--x:52%;--y:57%">S’il ne le trouve pas, il interroge la base publique Open Food Facts.</li>
+              <li class="side" style="--x:77%;--y:57%">Si le produit reste introuvable, l’utilisateur est averti.</li>
+              <li style="--x:77%;--y:12%">Une fois le produit trouvé, le stock augmente d’une unité.</li>
+            </ol>
+          </div>
+        </section>
+
+        <nav class="works" aria-label="Projets">
+          <a href="#ouvrages" data-work="ouvrages calcul chaine">Axignis</a>
+          <a href="#pantry-stock" data-work="pantry-stock scan">Pantry Stock</a>
+          <span class="sides">
+            <a href="#ouvrages" data-side="ouvrages">Produit</a>
+            <a href="#calcul" data-side="calcul">Calcul</a>
+            <a href="#chaine" data-side="chaine">IA</a>
+            <a href="#pantry-stock" data-side="pantry-stock">Produit</a>
+            <a href="#scan" data-side="scan">Scan</a>
+          </span>
+        </nav>
+
+        <section class="panel panel--left panel--jobs" id="metier">
+          <h2>Je suis développeur chez Webnet, à&nbsp;Lyon.</h2>
+          <ol class="jobs">
+            <li data-job="1">
+              <span class="when">Depuis 2025</span>
+              <h3><button type="button">Webnet, ingénieur d’études et développement</button></h3>
+              <div><p>Je développe et je maintiens des applications Symfony, hébergées sur le cloud d’Amazon (AWS), pour Comundi (formation professionnelle) et Roche (santé).</p></div>
+            </li>
+            <li data-job="1">
+              <span class="when">2023 à 2025</span>
+              <h3><button type="button">Webnet, développeur web en alternance</button></h3>
+              <div><p>J’ai développé trois modules du système d’information interne et mis en place les environnements de test et de production sur AWS.</p></div>
+            </li>
+            <li data-job="2">
+              <span class="when">2021 à 2023</span>
+              <h3><button type="button">M-Studio Web, développeur web en alternance</button></h3>
+              <div><p>J’ai travaillé sur des projets Symfony, WordPress et PrestaShop, et intégré le paiement en ligne avec Stripe.</p></div>
+            </li>
+            <li data-job="2">
+              <span class="when">2020 à 2025</span>
+              <h3><button type="button">ESGI, master en ingénierie du web</button></h3>
+              <div><p>J’ai étudié cinq ans, du bachelor au master, dont quatre en alternance.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="panel panel--end" id="ensemble" aria-label="Contact">
+          <p>Pour parler de Symfony, ou de guitare, écrivez-moi.</p>
+          <a class="link mail" href="mailto:mathis.rome@icloud.com">mathis.rome@icloud.com</a>
+          <div class="more">
+            <button class="link copy" type="button" hidden>Copier l’adresse</button>
+            <a class="link" href="https://github.com/mathisrome">Voir mon profil GitHub</a>
+            <a class="link again" href="#accueil">Revenir au début</a>
+          </div>
+        </section>
+      </main>
+      <canvas id="passage" aria-hidden="true" hidden></canvas>
+    </div>
+    <div class="course" aria-hidden="true"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
