@@ -14,7 +14,7 @@ const INTRO = 2500
 const root = document.documentElement
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 /* Téléphone à l'horizontale ou fort zoom : trop bas pour une scène fixe, le site devient une page qui défile. */
-const low = matchMedia('(max-height: 500px), (max-height: 600px) and (max-aspect-ratio: 9/10)')
+const low = matchMedia('(max-height: 500px), (max-height: 635px) and (max-aspect-ratio: 9/10), (max-width: 350px) and (max-aspect-ratio: 9/10)')
 let flat = false
 let panels = PANELS.map((p) => ({ ...p, el: document.getElementById(p.id)! }))
 const layoutPanels = (tall: boolean) => {
@@ -55,14 +55,20 @@ let crossing = 0
 /** Dès que la scène est presque en place, un geste en attente peut partir. */
 let readyAt = 0
 
+/** D'où part le passage en cours, et depuis quand : un geste inverse y ramène. */
+let origin = 0
+let started = 0
+
 function glide(target: number) {
+  const from = time()
+  origin = anchor
+  started = performance.now()
   anchor = target
   waiting = 0
-  const from = time()
   const slow = through(from, target)
-  const duration = slow ? 3 : Math.min(0.9 + Math.abs(target - from) * 0.42, 1.9)
+  const duration = slow ? 1.8 : Math.min(0.9 + Math.abs(target - from) * 0.42, 1.9)
   // La traversée du O mène au projet principal : aucun geste ne peut la dépasser avant que la scène soit posée.
-  lockedUntil = performance.now() + duration * (slow ? 1150 : 850)
+  lockedUntil = performance.now() + duration * (slow ? 1050 : 850)
   readyAt = performance.now() + duration * (slow ? 850 : 520)
   if (reduced.matches) {
     // Mouvement réduit : toujours un geste par scène, mais sans trajet.
@@ -78,35 +84,60 @@ function glide(target: number) {
 function through(from: number, to: number) {
   const O = INSIDE - 0.55
   if (Math.min(from, to) > O - 0.5 || Math.max(from, to) < O + 0.5 || Math.abs(to - from) > 5.1) return null
-  // Temps cumulé pour atteindre chaque point du trajet, plus long près de la lettre.
+  // Temps cumulé pour atteindre chaque point du trajet : plus long dans la chute, bref une fois l'écran blanc.
+  const fall = INSIDE - 0.35
   const spent = [0]
   for (let i = 1; i <= 200; i++) {
     const t = from + ((to - from) * i) / 200
-    spent.push(spent[i - 1] + 0.4 + 2.4 * Math.exp(-(((t - O) / 0.48) ** 2)))
+    spent.push(spent[i - 1] + (t > INSIDE ? 0.1 : 0.4 + 2.4 * Math.exp(-(((t - fall) / 0.42) ** 2))))
   }
   return (x: number) => {
-    const aim = (0.5 - Math.cos(Math.PI * Math.min(x, 1)) / 2) * spent[200]
+    // Le départ est franc : le nom bouge dès le geste.
+    const aim = (0.4 * Math.min(x, 1) + 0.6 * (0.5 - Math.cos(Math.PI * Math.min(x, 1)) / 2)) * spent[200]
     const i = Math.max(spent.findIndex((c) => c >= aim), 1)
     return Math.min((i - 1 + (aim - spent[i - 1]) / (spent[i] - spent[i - 1])) / 200, 1)
   }
 }
 
+/** L'adresse suit la scène : le bouton Précédent et un lien copié ramènent là où l'on était. */
+function remember() {
+  const id = panels.filter((p) => p.stop <= anchor + 0.01).pop()?.id ?? 'accueil'
+  history.replaceState(null, '', id === 'accueil' ? location.pathname + location.search : `#${id}`)
+}
+
 function step(direction: number) {
+  if (rewind !== null) return false
   if (performance.now() < lockedUntil) {
-    if (!passage && performance.now() < crossing) {
+    // Un geste inverse annule le passage. Le premier instant ne compte pas : un doigt hésite, un trackpad rebondit.
+    const heading = Math.sign(anchor - origin)
+    if (!passage && !reduced.matches && heading && direction === -heading && performance.now() > started + 250) {
+      anchor = origin
+      waiting = 0
       crossing = 0
-      lockedUntil = performance.now() + 1200
-      readyAt = Infinity
+      lockedUntil = performance.now() + 900
+      readyAt = performance.now() + 700
       lenis.scrollTo((anchor / LENGTH) * range(), { duration: 1, easing: (x) => 1 - Math.pow(1 - x, 3) })
-    } else if (!passage && !reduced.matches && readyAt < Infinity) waiting = direction
+      remember()
+      return true
+    }
+    if (!passage && performance.now() < crossing) {
+      // Accélérer ne doit jamais rallonger ce qu'il reste de trajet.
+      const rest = Math.min(1, Math.max(0.5, (crossing - performance.now()) / 1050))
+      crossing = 0
+      lockedUntil = performance.now() + rest * 1200
+      // Un geste de plus vaut pour la suite, une fois le projet principal posé un instant.
+      readyAt = performance.now() + rest * 1000 + 700
+      lenis.scrollTo((anchor / LENGTH) * range(), { duration: rest, easing: (x) => 1 - Math.pow(1 - x, 3) })
+    } else if (!passage && !reduced.matches) waiting = direction
     return false
   }
+  // La recherche du navigateur, ou un lecteur d'écran, a pu déplacer la page : on repart de ce qui est affiché.
+  if (lenis.isScrolling !== 'smooth' && Math.abs(time() - anchor) > 0.3) anchor = time()
   const points = rests(tall)
   const next = direction > 0 ? points.find((p) => p > anchor + 0.05) : points.filter((p) => p < anchor - 0.05).pop()
   if (next === undefined) return false
   glide(next)
-  // L'ancre d'un lien ne vaut plus dès que l'on avance : un rechargement n'y ramène pas.
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  remember()
   return true
 }
 
@@ -172,9 +203,10 @@ addEventListener('keydown', (e) => {
   if (e.key === ' ' && (e.target as Element).closest('a, button')) return
   const direction = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key]
   if (direction) step(direction)
-  else if (e.key === 'Home') goTo('accueil')
-  else if (e.key === 'End') goTo('ensemble')
-  else return
+  else if (e.key === 'Home' || e.key === 'End') {
+    goTo(e.key === 'Home' ? 'accueil' : 'ecrire')
+    remember()
+  } else return
   e.preventDefault()
 })
 
@@ -190,11 +222,25 @@ const sceneAt = (t: number) => {
   return Math.max(scenes.filter((p) => p.from <= t + 0.05).length, 1)
 }
 
+/* « Revenir au début » : la fin et l'accueil montrent le même nom sur le même costume.
+   Pas d'écran de passage : les textes s'effacent, le nom reprend sa place, et la page est en haut. */
+const REWIND = 1100
+let rewind: number | null = null
+function restart() {
+  if (reduced.matches || passage || time() < LENGTH - 0.05) return goTo('accueil', { menu: true })
+  rewind = 0
+  anchor = 0
+  waiting = 0
+  lockedUntil = performance.now() + REWIND + 150
+  readyAt = performance.now() + REWIND
+}
+
 /* Au défilement, on voyage de scène en scène. Depuis le menu, ou pour un lien lointain, rembobiner tout le site serait illisible :
    l'écran passe au noir, le nom s'y éclaire, et la scène demandée apparaît en fondu. */
 const PASSAGE = { close: [0, 280], jump: 300, write: [280, 450], light: [300, 950], fade: [1030, 1230], leave: [1230, 1650] } as const
 let passage: { target: number; clock: number; jumped: boolean } | null = null
 function pass(target: number) {
+  rewind = null
   lockedUntil = performance.now() + PASSAGE.leave[1]
   waiting = 0
   if (passage && passage.clock < PASSAGE.leave[0]) {
@@ -203,6 +249,7 @@ function pass(target: number) {
     return
   }
   lenis.scrollTo(scrollY, { immediate: true })
+  origin = target
   passage = { target, clock: 0, jumped: false }
   veil.hidden = false
 }
@@ -278,12 +325,25 @@ function closeMenu(after = 0) {
 menu.querySelector('.close')!.addEventListener('click', () => closeMenu())
 for (const type of ['touchstart', 'touchmove', 'wheel', 'keydown']) menu.addEventListener(type, (e) => e.stopPropagation(), { passive: true })
 
-// Une période repliée s'ouvre aussi au clic et au clavier.
+// Le défilement ouvre les périodes deux par deux ; un clic ouvre ou referme la période touchée.
 const jobs = [...document.querySelectorAll<HTMLButtonElement>('.jobs button')]
-for (const button of jobs) {
-  const li = button.closest('li')!
-  li.addEventListener('click', () => !flat && !passage && !li.classList.contains('is-lit') && glide(JOBS[Number(li.dataset.job) - 1] + 0.4))
-}
+const closed = new Set<number>()
+let jobsRank = 0
+/** La période cliquée, quand elle est dans l'autre moitié : elle seule s'ouvre. */
+let only: number | null = null
+jobs.forEach((button, i) => {
+  const row = button.closest('li')!
+  row.addEventListener('click', (e) => {
+    if (flat || passage || (e.target as Element).closest('p')) return
+    const rank = Number(row.dataset.job)
+    if (rank !== jobsRank) {
+      only = i
+      return glide(JOBS[rank - 1] + 0.4)
+    }
+    if (!closed.delete(i)) closed.add(i)
+    previous = ''
+  })
+})
 
 document.querySelector('.open')!.addEventListener('click', openMenu)
 
@@ -317,12 +377,26 @@ copy.addEventListener('click', async () => {
   setTimeout(() => (copy.textContent = label), 2200)
 })
 
+/* Au clavier, choisir un chapitre amène le focus sur son titre : la touche Tab continue dans la scène, pas dans le menu. */
+let expected: string | null = null
+// Les scènes sans bouton ont aussi leur arrêt : la touche Tab n'en saute aucune.
+for (const title of document.querySelectorAll<HTMLElement>(':is(#rencontre, #ouvrages, #calcul, #scan) h2')) title.tabIndex = 0
+function arrive() {
+  const title = expected && document.querySelector<HTMLElement>(`#${expected} :is(h1, h2, .mail)`)
+  expected = null
+  if (!title) return
+  if (!title.matches('a, [tabindex]')) title.tabIndex = -1
+  title.focus({ preventScroll: true })
+}
+
 document.addEventListener('click', (event) => {
   const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
   if (!link || flat) return
   event.preventDefault()
   if (tall && link.dataset.chapter) return openMenu()
-  goTo(link.hash.slice(1), { menu: link.closest('header, dialog, .marks') !== null })
+  if (link.matches('.again')) restart()
+  else goTo(link.hash.slice(1), { menu: link.closest('header, dialog, .marks') !== null })
+  if (passage && event.detail === 0) expected = link.hash.slice(1)
   // L'écran de passage se ferme derrière le menu, puis le menu s'efface.
   if (menu.open) closeMenu(passage ? PASSAGE.close[1] : 0)
   if (link.hash !== location.hash) history.pushState(null, '', link.hash)
@@ -341,7 +415,10 @@ addEventListener('popstate', () => {
 // Au clavier, atteindre un lien hors champ amène son panneau à l'écran.
 document.addEventListener('focusin', (event) => {
   const el = (event.target as Element).closest<HTMLElement>('.panel')
-  if (!flat && el && !el.classList.contains('is-on')) goTo(el.id)
+  if (!flat && el && !el.classList.contains('is-on')) {
+    goTo(el.id)
+    remember()
+  }
 })
 
 let seen = 0
@@ -430,18 +507,34 @@ const nearestStop = (t: number) => {
 const AXIGNIS = ['ouvrages', 'calcul', 'chaine']
 let view = 'ouvrages'
 function updateDom(raw: number, t: number, ready: boolean) {
-  for (const { el, from, to } of panels) el.classList.toggle('is-on', ready && t >= from && t <= to)
+  // Au retour vers Rencontre, le projet s'efface dès le geste : le O ne se referme pas sur son texte.
+  const leaving = anchor < INSIDE && t > INSIDE - 0.5 && t < 5.7 && performance.now() < lockedUntil
+  // Et Rencontre revient un peu avant que le nom soit tout à fait recomposé.
+  const early = !tall && anchor === 2 && t < 2.5 && performance.now() < lockedUntil
+  for (const { el, id, from, to } of panels) {
+    const here = (t >= from && t <= to && !(leaving && id === 'ouvrages')) || (early && t >= from && (id === 'rencontre' || id === 'portrait'))
+    el.classList.toggle('is-on', ready && here)
+  }
   root.classList.toggle('is-open', intro > 0.86)
   root.style.setProperty('--progress', (raw / LENGTH).toFixed(4))
   root.classList.toggle('is-light', isLight(t))
   // Sur l'accueil, le menu s'écrit en entier ; en le quittant, il se referme sur R O M E.
   root.classList.toggle('is-home', !tall && t < 0.5)
-  root.classList.toggle('in-work', t >= WORK[0] && t <= WORK[1])
+  // Hors du passage dans le O, le fond est uni : les deux liens de droite gardent le même blanc.
+  root.classList.toggle('is-plain', !isLight(t) && (t < 2.35 || t > 6.5) && !(t > 12.5 && t < 15.2))
+  root.classList.toggle('in-work', t >= WORK[0] && t <= WORK[1] && !leaving)
   for (const { at, items } of sequences) {
     const current = at.filter((start) => raw >= start).length || 1
-    for (const { el, rank } of items) {
-      el.classList.toggle('is-lit', rank === current)
-      el.querySelector('h3 > button')?.setAttribute('aria-expanded', String(rank === current))
+    if (at === JOBS && current !== jobsRank) {
+      jobsRank = current
+      closed.clear()
+      if (only !== null) jobs.forEach((_, i) => i !== only && closed.add(i))
+      only = null
+    }
+    for (const [i, { el, rank }] of items.entries()) {
+      const open = rank === current && !(at === JOBS && closed.has(i))
+      el.classList.toggle('is-lit', open)
+      el.querySelector('h3 > button')?.setAttribute('aria-expanded', String(open))
       const button = el.querySelector(':scope > button')
       if (rank === current) button?.setAttribute('aria-current', 'step')
       else button?.removeAttribute('aria-current')
@@ -477,6 +570,12 @@ for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
   addEventListener(type, quiet, { passive: true })
 }
 
+/** Le temps de l'étoffe, et le dernier instant où le visiteur a bougé quelque chose. */
+let life = 0
+let stirred = 0
+let seenAt = -1
+for (const type of ['pointermove', 'pointerdown', 'wheel', 'keydown']) addEventListener(type, () => (stirred = performance.now()), { passive: true })
+
 let last = 0
 function tick(now: number) {
   requestAnimationFrame(tick)
@@ -505,15 +604,27 @@ function tick(now: number) {
     step(direction)
   }
 
+  if (rewind !== null) {
+    rewind = Math.min(rewind + delta / REWIND, 1)
+    if (rewind === 1) {
+      rewind = null
+      lenis.scrollTo(0, { immediate: true })
+    }
+  }
   const raw = time()
-  const t = reduced.matches ? nearestStop(raw) : raw
+  const t = reduced.matches ? nearestStop(raw) : raw + (rewind ?? 0)
   if (!reduced.matches) {
     eased.x += (pointer.x - eased.x) * 0.04
     eased.y += (pointer.y - eased.y) * 0.04
   }
 
   // Le faisceau suit le pointeur ; sans pointeur, il dérive lentement.
-  const clock = reduced.matches ? 0 : now / 1000
+  // Sans geste pendant quelques secondes, tout s'immobilise : rien ne bouge à côté d'un texte qu'on lit.
+  if (intro < 1 || passage || raw !== seenAt) stirred = now
+  seenAt = raw
+  const pace = reduced.matches ? 0 : Math.min(Math.max((4600 - (now - stirred)) / 1400, 0), 1)
+  life += (delta * pace) / 1000
+  const clock = life
   const sweep = 0.5 + eased.x * 0.36 + Math.sin(clock * 0.35) * (tall ? 0.16 : 0.07)
   const beam = beamAt(t, intro, sweep, width, tall)
 
@@ -530,6 +641,7 @@ function tick(now: number) {
     if (passage.clock >= PASSAGE.leave[1]) {
       passage = null
       veil.hidden = true
+      arrive()
     }
   }
   const key = `${beam.force > 0.01 ? beam.x.toFixed(1) : ''} ${raw.toFixed(4)} ${t.toFixed(4)} ${intro.toFixed(4)}`
@@ -544,7 +656,7 @@ function tick(now: number) {
   }
 
   // L'étoffe vit en permanence : la lumière suit le pointeur, les plis respirent.
-  if (!moved && reduced.matches) return
+  if (!moved && !pace) return
   // À l'ouverture, l'étoffe sort doucement du noir, une fois le nom éclairé.
   if (shade.style.opacity !== '1') shade.style.opacity = String(Math.min(Math.max((intro - 0.55) / 0.45, 0), 1))
   const state = clothAt(t)

@@ -18,6 +18,8 @@ export interface ClothState {
 
 const ramp = (t: number, a: number, b: number) => Math.min(Math.max((t - a) / (b - a), 0), 1)
 
+/** Fin du moment où le nom sert d'appui au portrait, en largeur puis en hauteur. */
+export const HOLD = [2.02, 1.55] as const
 /** Instant où le vide du O recouvre tout l'écran. */
 export const INSIDE = 4.05
 /** Le nom revient dans les bandes, après les projets. */
@@ -48,7 +50,7 @@ export function clothAt(t: number): ClothState {
 /** À partir d'ici, le menu des projets parle de Pantry Stock. */
 export const PANTRY = 10.95
 /** Les projets occupent l'écran. */
-export const WORK = [4.1, 14.3] as const
+export const WORK = [3.78, 14.3] as const
 
 export const wordWipe = (t: number) => (t < INSIDE ? 1 : ramp(t, ...OUT))
 export const counterLight = (t: number) => ramp(t, 3.4, 3.9)
@@ -72,7 +74,8 @@ export function beamAt(t: number, intro: number, sweep: number, width: number, t
   const size = (tall ? 0.46 : 0.25) * width
   if (t < INSIDE) return { x: (-0.35 + (sweep + 0.35) * settle) * width, width: size * (1 + open * 2.2), force: 1 - open }
   if (t < 18.1) return { x: (0.3 + sweep * 0.4) * width, width: width * 0.62, force: 0.45 }
-  return { x: sweep * width, width: width * 0.62, force: 0.45 * (1 - close) }
+  const home = smoothstep(ramp(t, LENGTH + 0.2, LENGTH + 1))
+  return { x: sweep * width, width: width * 0.62 + (size - width * 0.62) * home, force: 0.45 * (1 - close) + home }
 }
 const smoothstep = (x: number) => x * x * (3 - 2 * x)
 
@@ -97,13 +100,14 @@ export interface Shot {
 
 export function shots(portrait: boolean): Shot[] {
   const p = portrait
-  const word = (t: number, oy: number): Shot => ({ t, focus: 'word', ox: 0, oy, h: p ? 5300 : 2700, minW: p ? 4250 : 8700, apart: 0 })
+  const word = (t: number, oy: number, h = 2700): Shot => ({ t, focus: 'word', ox: 0, oy, h: p ? 5300 : h, side: !p && h > 2700 ? 'left' : undefined, minW: p ? 4250 : 8700, apart: 0 })
   return [
     word(0, p ? -0.06 : -0.02),
     word(0.4, p ? -0.06 : -0.02),
     // Le nom descend et sert d'appui au portrait.
-    word(1.15, p ? 0.13 : 0.3),
-    word(p ? 1.55 : 2.6, p ? 0.13 : 0.3),
+    // Sur un écran très large, il se limite en hauteur pour laisser la place au texte.
+    word(1.15, p ? 0.13 : 0.3, 3700),
+    word(HOLD[p ? 1 : 0], p ? 0.13 : 0.3, 3700),
     ...(p ? [
       { t: 2.1, focus: 0, ox: 0, oy: -0.225, h: 4700, minW: 2150, apart: 1, side: 'left' },
       { t: 2.65, focus: 0, ox: 0, oy: -0.225, h: 4500, minW: 2050, apart: 1, side: 'left' },
@@ -120,7 +124,10 @@ export function shots(portrait: boolean): Shot[] {
       { t: 18, focus: 2, ox: 0, oy: 0, h: 1700, minW: 0, apart: 2, side: 'right', span: 0.385 },
     ] as Shot[]) as Shot[],
     // Pour finir, le nom monte et laisse la place à l'adresse.
-    word(19, p ? -0.15 : -0.21),
+    word(19, p ? -0.125 : -0.21),
+    word(LENGTH, p ? -0.125 : -0.21),
+    // « Revenir au début » : le nom redescend à la place qu'il a sur l'accueil.
+    word(LENGTH + 1, p ? -0.06 : -0.02),
   ]
 }
 
@@ -137,16 +144,16 @@ export interface Panel {
 }
 
 export const PANELS: Panel[] = [
-  { id: 'accueil', from: -1, to: 0.42, stop: 0, tall: { to: 1.6 } },
-  { id: 'portrait', from: 0.95, to: 2.7, stop: 2, tall: { to: 1.6, stop: 1.35 } },
-  { id: 'rencontre', from: 1, to: 2.7, stop: 2, tall: { from: 2, to: 2.8, stop: 2.3 } },
+  { id: 'accueil', from: -1, to: 0.42, stop: 0, tall: { to: 0.6 } },
+  { id: 'portrait', from: 0.95, to: 2.2, stop: 2, tall: { to: 1.6, stop: 1.35 } },
+  { id: 'rencontre', from: 1, to: 2.2, stop: 2, tall: { from: 2, to: 2.42, stop: 2.3 } },
   { id: 'ouvrages', from: WORK[0], to: 5.7, stop: 5 },
   { id: 'calcul', from: 6.35, to: 7.3, stop: 6.8 },
   { id: 'chaine', from: 7.75, to: 10.6, stop: 8 },
   { id: 'pantry-stock', from: 11.25, to: 12.55, stop: 11.9 },
   { id: 'scan', from: 13.25, to: WORK[1], stop: 13.7 },
   { id: 'metier', from: 15, to: 18.1, stop: 15.3 },
-  { id: 'ensemble', from: 18.85, to: 99, stop: LENGTH },
+  { id: 'ecrire', from: 18.85, to: LENGTH + 0.05, stop: LENGTH },
 ]
 
 /** Le parcours de Mathis, du poste actuel à l'école. */
@@ -162,5 +169,5 @@ export const rests = (tall: boolean) => [
 ]
 
 /** Le début de chaque chapitre. */
-export const CHAPTERS = [['rencontre', 0.9], ['ouvrages', 2.95], ['metier', 14.7], ['ensemble', 18.5]] as const
+export const CHAPTERS = [['rencontre', 0.9], ['ouvrages', 2.95], ['metier', 14.7], ['ecrire', 18.5]] as const
 export const chapterAt = (t: number) => CHAPTERS.filter(([, from]) => t >= from).pop()?.[0] ?? ''

@@ -1,8 +1,10 @@
 import { CAP, COUNTER, GAPS, LETTERS } from './letters'
-import { type Beam, counterLight, INSIDE, shots, wordWipe } from './timeline'
+import { type Beam, counterLight, HOLD, INSIDE, shots, wordWipe } from './timeline'
 
 export const WHITE = '#f2f2f2'
 
+/** Marge gardée sous le nom, en px. */
+const FOOT = 26
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
 const clamp = (x: number) => Math.min(Math.max(x, 0), 1)
 
@@ -71,11 +73,14 @@ export class Word {
       const fit = s.focus === 'word' ? (name * width) / (width - 2 * edge) : s.span ? w[s.focus] / s.span : s.minW
       const h = Math.max(s.h, (fit * height) / width)
       const c = s.focus === 'word' ? { x: 0, y: 0 } : this.place(s.focus, s.apart)
-      if (s.side && s.focus !== 'word') {
+      if (s.side) {
         const way = s.side === 'left' ? 1 : -1
-        c.x += way * (((width / 2 - edge) * h) / height - w[s.focus] / 2)
+        c.x += way * (((width / 2 - edge) * h) / height - (s.focus === 'word' ? name : w[s.focus]) / 2)
       }
-      return [c.x - (s.ox * h * width) / height, c.y - s.oy * h, Math.log(h), s.apart]
+      let y = c.y - s.oy * h
+      // Sur un écran bas et large, le nom remonte : il garde une marge au-dessus de la ligne de progression.
+      if (!portrait && s.focus === 'word') y = Math.max(y, CAP / 2 - h / 2 + (FOOT * h) / height)
+      return [c.x - (s.ox * h * width) / height, y, Math.log(h), s.apart]
     })
   }
 
@@ -83,23 +88,32 @@ export class Word {
     return { x: this.base[i].x + this.away[i].x * apart, y: this.base[i].y + this.away[i].y * apart }
   }
 
+  /** Le cadrage à l'instant t : centre, hauteur visible (en logarithme) et écart des lettres. */
+  private frame(t: number) {
+    const { times, frames } = this
+    let i = times.findIndex((time) => time > t)
+    if (i === -1) i = times.length - 1
+    i = Math.max(i, 1)
+    const k = smooth(clamp((t - times[i - 1]) / (times[i] - times[i - 1])))
+    return frames[i - 1].map((v, n) => v + (frames[i][n] - v) * k)
+  }
+
   /** `intro` : 0 noir, 1 en place. */
   render(t: number, intro: number, strips: number, beam: Beam) {
-    const { ctx, width, height, ratio, times, frames } = this
+    const { ctx, width, height, ratio } = this
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     ctx.clearRect(0, 0, width, height)
 
     const reveal = wordWipe(t)
     if (reveal === 0) return
-    let i = times.findIndex((time) => time > t)
-    if (i === -1) i = times.length - 1
-    i = Math.max(i, 1)
-    const k = smooth(clamp((t - times[i - 1]) / (times[i] - times[i - 1])))
-    const [x, y, logh, apart] = frames[i - 1].map((v, n) => v + (frames[i][n] - v) * k)
+    const [x, y, logh, apart] = this.frame(t)
     const scale = height / Math.exp(logh)
 
     // La première ligne de lettres : RO en hauteur, tout le mot en largeur.
-    this.ledge = { y: height / 2 + (this.place(0, apart).y - CAP / 2 - y) * scale, height: CAP * scale }
+    // Le portrait et le texte posés dessus ne suivent plus le nom quand il repart : ils s'effacent sur place.
+    const rest = this.frame(Math.min(t, HOLD[height > width ? 1 : 0]))
+    const size = height / Math.exp(rest[2])
+    this.ledge = { y: height / 2 + (this.place(0, rest[3]).y - CAP / 2 - rest[1]) * size, height: CAP * size }
 
     const ink = this.lit(beam)
     if (intro < 1) {
@@ -144,7 +158,7 @@ export class Word {
     const g = ctx.createLinearGradient(beam.x - reach, height / 2 - reach * slope, beam.x + reach, height / 2 + reach * slope)
     for (let i = 0; i <= 16; i++) {
       const d = (i / 8 - 1) * 2.2
-      const tone = Math.round(242 - (242 - (30 + 212 * Math.exp(-d * d))) * beam.force)
+      const tone = Math.round(242 - (242 - (64 + 178 * Math.exp(-d * d))) * beam.force)
       g.addColorStop(i / 16, `rgb(${tone} ${tone} ${tone})`)
     }
     return g

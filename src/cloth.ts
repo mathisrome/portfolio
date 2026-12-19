@@ -85,7 +85,9 @@ float suit(vec2 c, float light){
     float volume = .35 + .85 * smoothstep(0., .13, q.x - roll) * (1. - .28 * smoothstep(.12, .5, q.x - roll));
     float rim = smoothstep(.0055, .001, edge) * .05;
     // Surpiqûre à la main : points espacés, creusés dans la laine.
-    float along = collar ? q.y : q.y * 1.12;
+    // Les points suivent le bord : en travers sous le cran, de haut en bas ailleurs.
+    bool top = !collar && q.x > .42 && q.y - gorge < (outer - q.x) * .86;
+    float along = top ? q.x : collar ? q.y : q.y * 1.12;
     float stitch = smoothstep(.0021, .0008, abs(edge - .0135)) * smoothstep(.3, .38, abs(fract(along / .0155) - .5) * 1.3);
     float groove = smoothstep(.006, .0, abs(edge - .0135));
     float fold = smoothstep(.0045, 0., seam);
