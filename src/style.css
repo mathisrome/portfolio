@@ -251,10 +251,15 @@ html:not(.js) #passage {
 .js.is-plain header {
   mix-blend-mode: normal;
 }
-/* R O M E ne bouge jamais sous la souris. Le nom du chapitre défile à côté, lettre par lettre :
-   l'ancien sort par le haut, le nouveau entre par le bas. */
+/* R O M E ne bouge jamais sous la souris. Le nom du chapitre apparaît à côté en fondu court :
+   l'ancien s'efface vite, le nouveau le remplace aussitôt. */
 .js header nav {
   position: relative;
+  transition: opacity 0.16s;
+}
+/* Entre l'accueil et R O M E, le menu s'efface, change de forme, puis revient (voir setHome dans main.ts). */
+.js header nav.is-fading {
+  opacity: 0;
 }
 .js header nav a {
   display: flex;
@@ -270,9 +275,6 @@ html:not(.js) header nav em {
   font: 700 1rem / 1 var(--name-font);
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  transition:
-    grid-template-columns 0.9s var(--ease),
-    margin 0.9s var(--ease);
 }
 .js header nav u {
   min-width: 0;
@@ -280,14 +282,12 @@ html:not(.js) header nav em {
   padding-block: 0.4em;
   text-decoration: none;
   opacity: 0;
-  transition: opacity 0.35s;
 }
 .is-home header nav em {
   grid-template-columns: 1fr;
 }
 .is-home header nav u {
   opacity: 1;
-  transition-duration: 0.6s;
 }
 .is-home header nav span {
   visibility: hidden;
@@ -321,7 +321,6 @@ html:not(.js) header nav em {
   top: auto;
   bottom: 0.7rem;
   opacity: 0.7;
-  transition: opacity 0.8s;
 }
 /* Le lien est au moins aussi large que son explication. */
 .is-home header nav a:nth-child(n + 3) {
@@ -337,12 +336,7 @@ html:not(.js) header nav em {
     sans-serif;
   letter-spacing: 0;
   text-transform: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.js header nav .is-shown span::after {
   opacity: 0.75;
-  transition: opacity 0.4s 0.35s;
 }
 @media (aspect-ratio <= 9 / 10) {
   .js header nav span::after {
@@ -354,9 +348,12 @@ html:not(.js) header nav em {
     font-size: 0.85rem;
     line-height: 1;
   }
+  .js header nav a::after {
+    transition: opacity 0.12s;
+  }
   .js header nav a.is-shown::after {
     opacity: 0.75;
-    transition: opacity 0.4s 0.35s;
+    transition: opacity 0.2s 0.08s;
   }
 }
 header nav b {
@@ -368,7 +365,6 @@ header nav b[data-accent]::after {
   left: 0;
   top: 0;
   opacity: 0;
-  transition: opacity 0.4s;
 }
 .is-home header nav b[data-accent]::after {
   opacity: 1;
@@ -383,7 +379,7 @@ header nav b[data-accent]::after {
   opacity: 0.5;
 }
 .js header nav b {
-  transition: opacity 0.4s;
+  transition: opacity 0.2s;
 }
 .js header nav span {
   position: absolute;
@@ -391,28 +387,18 @@ header nav b[data-accent]::after {
   top: 50%;
   translate: 0 -50%;
   display: flex;
-  overflow: hidden;
   padding-block: 0.4em;
   font: 700 1rem / 1 var(--name-font);
   letter-spacing: -0.02em;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
 }
-.js header nav i {
-  font-style: normal;
-  translate: 0 -190%;
-  transition: translate 0.45s cubic-bezier(0.5, 0, 0.75, 0);
-  transition-delay: calc(var(--i) * 12ms);
-}
-@keyframes entre {
-  from {
-    translate: 0 190%;
-  }
-}
-.js header nav .is-shown i {
-  translate: 0 0;
-  animation: entre 0.7s var(--ease) calc(0.16s + var(--i) * 28ms) backwards;
+.js header nav .is-shown span {
+  opacity: 1;
+  transition: opacity 0.2s 0.08s;
 }
 .js header nav:has(.is-shown) b {
   opacity: 0.54;
@@ -1323,16 +1309,29 @@ html:not(.js) .flow .side {
   align-items: flex-start;
   background: #000;
   color: var(--blanc);
-  transition: opacity 0.25s;
-  animation: allume 0.3s;
+  animation: allume 0.15s;
+  transition: opacity 0.15s var(--wait, 0.1s);
 }
-.js .menu.is-leaving {
+/* Le fond arrive d'abord, le contenu ensuite ; en partant, le contenu s'efface avant le fond. Le texte du menu ne passe jamais sur celui de la page. */
+.js .menu[open] > * {
+  animation: allume 0.2s 0.1s backwards;
+  transition: opacity 0.12s;
+}
+.js .menu.is-leaving,
+.js .menu.is-leaving > * {
   opacity: 0;
 }
 @keyframes allume {
   from {
     opacity: 0;
   }
+}
+/* Au doigt, le navigateur n'encadre pas ce que l'on touche : le menu répond lui-même. */
+header a,
+header button,
+.menu a,
+.menu button {
+  -webkit-tap-highlight-color: transparent;
 }
 .menu nav {
   display: grid;
@@ -1837,9 +1836,6 @@ html:not(.js) .flow .side {
 }
 .is-doc .hint {
   display: none;
-}
-.is-doc header i {
-  font-style: normal;
 }
 .is-doc header nav {
   gap: 1.2rem;
