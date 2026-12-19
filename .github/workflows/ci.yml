@@ -1,0 +1,27 @@
+name: Vérifications
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Mise en forme et lint : Biome pour le TS et le CSS, Stylelint pour le CSS.
+      - run: npm run check
+      # Types puis build de prod, comme la mise en ligne.
+      - run: npm run build -- --base=./

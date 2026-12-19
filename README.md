@@ -5,8 +5,12 @@ Portfolio de Mathis Rome, développeur Symfony. Vite, TypeScript, WebGL natif et
 ```bash
 npm install
 npm run dev
-npm run build
+npm run build    # compile et minifie le CSS et le JS dans dist/
+npm run format   # met en forme le code (Biome) et corrige le CSS (Stylelint)
+npm run check    # vérifie mise en forme et lint, comme la CI
 ```
+
+Biome met en forme le TS et le CSS et lint le TS ; Stylelint lint le CSS. Les sources restent lisibles : c'est Vite qui minifie au build.
 
 ## Comment ça marche
 

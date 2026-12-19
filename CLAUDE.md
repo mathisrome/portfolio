@@ -14,10 +14,12 @@ Avant d'ouvrir une pull request :
 ```bash
 npm install
 npm run dev      # serveur local (port 5199 dans .claude/launch.json)
-npm run build    # vérifie les types (tsc --noEmit) puis compile dans dist/
+npm run build    # vérifie les types (tsc --noEmit) puis compile et minifie dans dist/
+npm run format   # met en forme le TS et le CSS (Biome) et corrige ce que Stylelint sait corriger
+npm run check    # vérifie la mise en forme et le lint, sans rien modifier
 ```
 
-`npm run build` doit passer avant toute pull request : c'est aussi ce que lance la mise en ligne.
+`npm run check` et `npm run build` doivent passer avant toute pull request : la CI (`.github/workflows/ci.yml`) les lance sur chaque pull request, et la mise en ligne lance `npm run build`.
 
 ## Repères
 
