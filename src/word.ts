@@ -25,6 +25,7 @@ export class Word {
   private width = 1
   private height = 1
   private ratio = 1
+  private portrait = false
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!
@@ -37,7 +38,7 @@ export class Word {
     this.ratio = Math.min(devicePixelRatio, 2)
     this.canvas.width = Math.round(width * this.ratio)
     this.canvas.height = Math.round(height * this.ratio)
-    const portrait = width / height < 0.9
+    const portrait = (this.portrait = width / height < 0.9)
     const w = LETTERS.map((l) => l.width)
     let name: number
 
@@ -108,7 +109,7 @@ export class Word {
 
     // La première ligne de lettres : RO en hauteur, tout le mot en largeur.
     // Le portrait et le texte posés dessus ne suivent plus le nom quand il repart : ils s'effacent sur place.
-    const rest = this.frame(Math.min(t, HOLD[height > width ? 1 : 0]))
+    const rest = this.frame(Math.min(t, HOLD[this.portrait ? 1 : 0]))
     const size = height / Math.exp(rest[2])
     this.ledge = { y: height / 2 + (this.place(0, rest[3]).y - CAP / 2 - rest[1]) * size, height: CAP * size }
 

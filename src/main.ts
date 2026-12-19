@@ -304,7 +304,12 @@ function quiet() {
 }
 for (const a of chapters) {
   const name = a.querySelector('span')!
-  name.innerHTML = [...name.textContent!].map((letter, i) => `<i style="--i:${i}">${letter}</i>`).join('')
+  name.replaceChildren(...[...name.textContent!].map((letter, i) => {
+    const el = document.createElement('i')
+    el.style.setProperty('--i', String(i))
+    el.textContent = letter
+    return el
+  }))
   name.dataset.hint = a.dataset.hint
   const aim = (to: Element | null) => () => {
     quiet()
