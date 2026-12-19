@@ -40,7 +40,10 @@ const WIPES: { at: readonly [number, number]; to: number }[] = [
 
 export function clothAt(t: number): ClothState {
   let from: number = suit
-  for (const { at: [start, end], to } of WIPES) {
+  for (const {
+    at: [start, end],
+    to,
+  } of WIPES) {
     if (t < start) break
     if (t < end) return { from, to, wipe: ramp(t, start, end) }
     from = to
@@ -68,15 +71,30 @@ export interface Beam {
 }
 
 /** `sweep` : position du faisceau, de 0 à 1 ; `intro` : 0 noir, 1 en place. */
-export function beamAt(t: number, intro: number, sweep: number, width: number, tall: boolean): Beam {
+export function beamAt(
+  t: number,
+  intro: number,
+  sweep: number,
+  width: number,
+  tall: boolean,
+): Beam {
   const settle = smoothstep(ramp(intro, 0.2, 0.9))
   const open = smoothstep(ramp(t, 0.35, 1.25))
   const close = smoothstep(ramp(t, 18.1, 19.1))
   const size = (tall ? 0.46 : 0.25) * width
-  if (t < INSIDE) return { x: (-0.35 + (sweep + 0.35) * settle) * width, width: size * (1 + open * 2.2), force: 1 - open }
+  if (t < INSIDE)
+    return {
+      x: (-0.35 + (sweep + 0.35) * settle) * width,
+      width: size * (1 + open * 2.2),
+      force: 1 - open,
+    }
   if (t < 18.1) return { x: (0.3 + sweep * 0.4) * width, width: width * 0.62, force: 0.45 }
   const home = smoothstep(ramp(t, LENGTH + 0.2, LENGTH + 1))
-  return { x: sweep * width, width: width * 0.62 + (size - width * 0.62) * home, force: 0.45 * (1 - close) + home }
+  return {
+    x: sweep * width,
+    width: width * 0.62 + (size - width * 0.62) * home,
+    force: 0.45 * (1 - close) + home,
+  }
 }
 
 /* ---------- Le cadrage du nom ---------- */
@@ -100,7 +118,16 @@ export interface Shot {
 
 export function shots(portrait: boolean): Shot[] {
   const p = portrait
-  const word = (t: number, oy: number, h = 2700): Shot => ({ t, focus: 'word', ox: 0, oy, h: p ? 5300 : h, side: !p && h > 2700 ? 'left' : undefined, minW: p ? 4250 : 8700, apart: 0 })
+  const word = (t: number, oy: number, h = 2700): Shot => ({
+    t,
+    focus: 'word',
+    ox: 0,
+    oy,
+    h: p ? 5300 : h,
+    side: !p && h > 2700 ? 'left' : undefined,
+    minW: p ? 4250 : 8700,
+    apart: 0,
+  })
   return [
     word(0, p ? -0.06 : -0.02),
     word(0.4, p ? -0.06 : -0.02),
@@ -108,21 +135,45 @@ export function shots(portrait: boolean): Shot[] {
     // Sur un écran très large, il se limite en hauteur pour laisser la place au texte.
     word(1.15, p ? 0.13 : 0.3, 3700),
     word(HOLD[p ? 1 : 0], p ? 0.13 : 0.3, 3700),
-    ...(p ? [
-      { t: 2.1, focus: 0, ox: 0, oy: -0.225, h: 4700, minW: 2150, apart: 1, side: 'left' },
-      { t: 2.65, focus: 0, ox: 0, oy: -0.225, h: 4500, minW: 2050, apart: 1, side: 'left' },
-    ] as Shot[] : []),
+    ...(p
+      ? ([
+          { t: 2.1, focus: 0, ox: 0, oy: -0.225, h: 4700, minW: 2150, apart: 1, side: 'left' },
+          { t: 2.65, focus: 0, ox: 0, oy: -0.225, h: 4500, minW: 2050, apart: 1, side: 'left' },
+        ] as Shot[])
+      : []),
     { t: p ? 3.2 : 3.35, focus: 1, ox: 0, oy: 0, h: p ? 3600 : 2200, minW: 2300, apart: 1 },
     { t: INSIDE, focus: 1, ox: 0, oy: 0, h: p ? 640 : 400, minW: 0, apart: 1 },
-    ...(p ? [
-      { t: 14.3, focus: 2, ox: 0, oy: -0.29, h: 8000, minW: 3700, apart: 1, side: 'left' },
-      { t: 15.2, focus: 2, ox: 0, oy: -0.29, h: 8000, minW: 3700, apart: 1, side: 'left' },
-      { t: 18, focus: 2, ox: 0, oy: -0.29, h: 7800, minW: 3600, apart: 1, side: 'left' },
-    ] : [
-      { t: 14.3, focus: 2, ox: 0, oy: 0.02, h: 1700, minW: 0, apart: 2, side: 'right', span: 0.36 },
-      { t: 15.2, focus: 2, ox: 0, oy: 0, h: 1700, minW: 0, apart: 2, side: 'right', span: 0.375 },
-      { t: 18, focus: 2, ox: 0, oy: 0, h: 1700, minW: 0, apart: 2, side: 'right', span: 0.385 },
-    ] as Shot[]) as Shot[],
+    ...((p
+      ? [
+          { t: 14.3, focus: 2, ox: 0, oy: -0.29, h: 8000, minW: 3700, apart: 1, side: 'left' },
+          { t: 15.2, focus: 2, ox: 0, oy: -0.29, h: 8000, minW: 3700, apart: 1, side: 'left' },
+          { t: 18, focus: 2, ox: 0, oy: -0.29, h: 7800, minW: 3600, apart: 1, side: 'left' },
+        ]
+      : ([
+          {
+            t: 14.3,
+            focus: 2,
+            ox: 0,
+            oy: 0.02,
+            h: 1700,
+            minW: 0,
+            apart: 2,
+            side: 'right',
+            span: 0.36,
+          },
+          {
+            t: 15.2,
+            focus: 2,
+            ox: 0,
+            oy: 0,
+            h: 1700,
+            minW: 0,
+            apart: 2,
+            side: 'right',
+            span: 0.375,
+          },
+          { t: 18, focus: 2, ox: 0, oy: 0, h: 1700, minW: 0, apart: 2, side: 'right', span: 0.385 },
+        ] as Shot[])) as Shot[]),
     // Pour finir, le nom monte et laisse la place à l'adresse.
     word(19, p ? -0.125 : -0.21),
     word(LENGTH, p ? -0.125 : -0.21),
@@ -167,11 +218,22 @@ export const jobRest = (i: number) => JOBS[i] + 0.4
 
 /** Les points de repos : quand on lâche la molette, la scène rejoint le suivant. */
 export const rests = (tall: boolean) => [
-  0, ...(tall ? [1.35, 2.3] : [2]), 5, 6.8,
-  ...PHASES.map((_, i) => phaseRest(i)), 11.9, 13.7,
-  ...JOBS.map((_, i) => jobRest(i)), LENGTH,
+  0,
+  ...(tall ? [1.35, 2.3] : [2]),
+  5,
+  6.8,
+  ...PHASES.map((_, i) => phaseRest(i)),
+  11.9,
+  13.7,
+  ...JOBS.map((_, i) => jobRest(i)),
+  LENGTH,
 ]
 
 /** Le début de chaque chapitre. */
-export const CHAPTERS = [['rencontre', 0.9], ['ouvrages', 2.95], ['metier', 14.7], ['ecrire', 18.5]] as const
+export const CHAPTERS = [
+  ['rencontre', 0.9],
+  ['ouvrages', 2.95],
+  ['metier', 14.7],
+  ['ecrire', 18.5],
+] as const
 export const chapterAt = (t: number) => CHAPTERS.findLast(([, from]) => t >= from)?.[0] ?? ''
