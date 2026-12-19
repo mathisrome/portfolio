@@ -158,7 +158,7 @@ let recent: number[] = []
 let peak = 0
 let floor = Infinity
 function onScroll({ deltaY, event }: { deltaY: number; event: Event }) {
-  if (flat || event.type !== 'wheel') return false
+  if (flat || menu.open || event.type !== 'wheel') return false
   // Ctrl + molette, ou pincement au trackpad : c'est un zoom, pas un défilement.
   if ((event as WheelEvent).ctrlKey) return false
   event.preventDefault()
@@ -200,15 +200,16 @@ function onScroll({ deltaY, event }: { deltaY: number; event: Event }) {
 let touch: { x: number; y: number } | null = null
 addEventListener('touchstart', (e) => (touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null), { passive: true })
 addEventListener('touchmove', (e) => {
-  if (flat || !touch || e.touches.length !== 1) return
+  if (flat || menu.open || !touch || e.touches.length !== 1) return
   const dy = touch.y - e.touches[0].clientY
   if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(touch.x - e.touches[0].clientX)) return
   touch = null
   step(Math.sign(dy))
 }, { passive: true })
 
+/* Menu ouvert, la scène ne bouge pas, même si le focus est retombé hors du menu. */
 addEventListener('keydown', (e) => {
-  if (flat || e.ctrlKey || e.metaKey || e.altKey) return
+  if (flat || menu.open || e.ctrlKey || e.metaKey || e.altKey) return
   if (e.key === ' ' && (e.target as Element).closest('a, button')) return
   const direction = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key]
   if (direction) step(direction)
