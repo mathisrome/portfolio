@@ -154,15 +154,23 @@ export class Cloth {
   private at: Record<string, WebGLUniformLocation | null> = {}
 
   constructor(private canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' })
+    const gl = canvas.getContext('webgl', {
+      antialias: false,
+      alpha: false,
+      powerPreference: 'high-performance',
+    })
     if (!gl) throw new Error('WebGL indisponible')
     this.gl = gl
     const program = gl.createProgram()!
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, VERTEX],
+      [gl.FRAGMENT_SHADER, FRAGMENT],
+    ] as const) {
       const shader = gl.createShader(type)!
       gl.shaderSource(shader, source)
       gl.compileShader(shader)
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? 'shader')
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+        throw new Error(gl.getShaderInfoLog(shader) ?? 'shader')
       gl.attachShader(program, shader)
     }
     gl.linkProgram(program)
@@ -172,7 +180,19 @@ export class Cloth {
     const corner = gl.getAttribLocation(program, 'p')
     gl.enableVertexAttribArray(corner)
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0)
-    for (const name of ['uSize', 'uFrom', 'uTo', 'uWipe', 'uStrips', 'uTime', 'uTravel', 'uCalm', 'uLight', 'uBeam', 'uDpr']) {
+    for (const name of [
+      'uSize',
+      'uFrom',
+      'uTo',
+      'uWipe',
+      'uStrips',
+      'uTime',
+      'uTravel',
+      'uCalm',
+      'uLight',
+      'uBeam',
+      'uDpr',
+    ]) {
       this.at[name] = gl.getUniformLocation(program, name)
     }
   }
@@ -186,7 +206,15 @@ export class Cloth {
     this.gl.uniform2f(this.at.uSize, this.canvas.width, this.canvas.height)
   }
 
-  render(state: ClothState, strips: number, time: number, travel: number, calm: number, light: { x: number; y: number }, beam: Beam) {
+  render(
+    state: ClothState,
+    strips: number,
+    time: number,
+    travel: number,
+    calm: number,
+    light: { x: number; y: number },
+    beam: Beam,
+  ) {
     const { gl, at } = this
     gl.uniform1f(at.uFrom, state.from)
     gl.uniform1f(at.uTo, state.to)

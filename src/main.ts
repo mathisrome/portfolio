@@ -2,7 +2,26 @@ import Lenis from 'lenis'
 import '@fontsource/syncopate/700.css'
 import '@fontsource-variable/hanken-grotesk/index.css'
 import { Cloth } from './cloth'
-import { beamAt, CHAPTERS, chapterAt, clothAt, INSIDE, isLight, jobRest, JOBS, LENGTH, PACE, PANELS, PANTRY, phaseRest, PHASES, ramp, rests, smoothstep, WORK } from './timeline'
+import {
+  beamAt,
+  CHAPTERS,
+  chapterAt,
+  clothAt,
+  INSIDE,
+  isLight,
+  jobRest,
+  JOBS,
+  LENGTH,
+  PACE,
+  PANELS,
+  PANTRY,
+  phaseRest,
+  PHASES,
+  ramp,
+  rests,
+  smoothstep,
+  WORK,
+} from './timeline'
 import { Word } from './word'
 
 // Safari lance parfois ce script avant la feuille de style : mesurer la scène trop tôt étirerait le nom.
@@ -16,18 +35,28 @@ const root = document.documentElement
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const hover = matchMedia('(hover: hover)')
 /* Téléphone à l'horizontale ou fort zoom : trop bas pour une scène fixe, le site devient une page qui défile. */
-const low = matchMedia('(max-height: 500px), (max-height: 635px) and (max-aspect-ratio: 9/10), (max-width: 350px) and (max-aspect-ratio: 9/10)')
+const low = matchMedia(
+  '(max-height: 500px), (max-height: 635px) and (max-aspect-ratio: 9/10), (max-width: 350px) and (max-aspect-ratio: 9/10)',
+)
 let flat = false
-const placed = (tall: boolean) => PANELS.map((p) => ({ ...p, ...(tall ? p.tall : {}), el: document.getElementById(p.id)! }))
+const placed = (tall: boolean) =>
+  PANELS.map((p) => ({ ...p, ...(tall ? p.tall : {}), el: document.getElementById(p.id)! }))
 let panels = placed(false)
 const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-chapter], [data-work]')]
 const meet = document.getElementById('rencontre')!
 const portrait = document.getElementById('portrait')!
 const sides = [...document.querySelectorAll<HTMLAnchorElement>('[data-side]')]
 /** Les suites d'étapes : le scroll en éclaire une à la fois. */
-const sequences = ([['phase', PHASES], ['job', JOBS]] as const).map(([name, at]) => ({
-  at, items: [...document.querySelectorAll<HTMLElement>(`[data-${name}]`)].map((el) => ({
-    el, rank: Number(el.dataset[name]),
+const sequences = (
+  [
+    ['phase', PHASES],
+    ['job', JOBS],
+  ] as const
+).map(([name, at]) => ({
+  at,
+  items: [...document.querySelectorAll<HTMLElement>(`[data-${name}]`)].map((el) => ({
+    el,
+    rank: Number(el.dataset[name]),
     toggle: el.querySelector('h3 > button'),
     step: el.querySelector(':scope > button'),
   })),
@@ -51,9 +80,11 @@ root.style.setProperty('--length', String(LENGTH * PACE))
 let anchor = 0
 const easeOut = (x: number) => 1 - (1 - x) ** 3
 /** Pose ou retire un attribut. (toggleAttribute écrirait aria-current="", qu'ARIA lit comme faux.) */
-const setAttr = (el: Element, name: string, value: string | null) => (value === null ? el.removeAttribute(name) : el.setAttribute(name, value))
+const setAttr = (el: Element, name: string, value: string | null) =>
+  value === null ? el.removeAttribute(name) : el.setAttribute(name, value)
 /** Le point le plus proche de t. */
-const nearest = (points: number[], t: number) => points.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a))
+const nearest = (points: number[], t: number) =>
+  points.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a))
 /** Tant que la scène se met en place, aucun geste ne compte. */
 let lockedUntil = 0
 
@@ -86,24 +117,31 @@ function glide(target: number) {
     return
   }
   crossing = slow ? lockedUntil : 0
-  lenis.scrollTo(scrollFor(target), { duration, easing: slow ?? (easeOut) })
+  lenis.scrollTo(scrollFor(target), { duration, easing: slow ?? easeOut })
 }
 
 /** La traversée du O se savoure : la caméra ralentit au moment d'entrer dans la lettre. */
 function through(from: number, to: number) {
   const O = INSIDE - 0.55
-  if (Math.min(from, to) > O - 0.5 || Math.max(from, to) < O + 0.5 || Math.abs(to - from) > 5.1) return null
+  if (Math.min(from, to) > O - 0.5 || Math.max(from, to) < O + 0.5 || Math.abs(to - from) > 5.1)
+    return null
   // Temps cumulé pour atteindre chaque point du trajet : plus long dans la chute, bref une fois l'écran blanc.
   const fall = INSIDE - 0.35
   const spent = [0]
   for (let i = 1; i <= 200; i++) {
     const t = from + ((to - from) * i) / 200
-    spent.push(spent[i - 1] + (t > INSIDE ? 0.1 : 0.4 + 2.4 * Math.exp(-(((t - fall) / 0.42) ** 2))))
+    spent.push(
+      spent[i - 1] + (t > INSIDE ? 0.1 : 0.4 + 2.4 * Math.exp(-(((t - fall) / 0.42) ** 2))),
+    )
   }
   return (x: number) => {
     // Le départ est franc : le nom bouge dès le geste.
-    const aim = (0.4 * Math.min(x, 1) + 0.6 * (0.5 - Math.cos(Math.PI * Math.min(x, 1)) / 2)) * spent[200]
-    const i = Math.max(spent.findIndex((c) => c >= aim), 1)
+    const aim =
+      (0.4 * Math.min(x, 1) + 0.6 * (0.5 - Math.cos(Math.PI * Math.min(x, 1)) / 2)) * spent[200]
+    const i = Math.max(
+      spent.findIndex((c) => c >= aim),
+      1,
+    )
     return Math.min((i - 1 + (aim - spent[i - 1]) / (spent[i] - spent[i - 1])) / 200, 1)
   }
 }
@@ -119,7 +157,13 @@ function step(direction: number) {
   if (performance.now() < lockedUntil) {
     // Un geste inverse annule le passage. Le premier instant ne compte pas : un doigt hésite, un trackpad rebondit.
     const heading = Math.sign(anchor - origin)
-    if (!passage && !reduced.matches && heading && direction === -heading && performance.now() > started + 250) {
+    if (
+      !passage &&
+      !reduced.matches &&
+      heading &&
+      direction === -heading &&
+      performance.now() > started + 250
+    ) {
       anchor = origin
       waiting = 0
       crossing = 0
@@ -143,7 +187,10 @@ function step(direction: number) {
   // La recherche du navigateur, ou un lecteur d'écran, a pu déplacer la page : on repart de ce qui est affiché.
   if (lenis.isScrolling !== 'smooth' && Math.abs(time() - anchor) > 0.3) anchor = time()
   const points = rests(tall)
-  const next = direction > 0 ? points.find((p) => p > anchor + 0.05) : points.findLast((p) => p < anchor - 0.05)
+  const next =
+    direction > 0
+      ? points.find((p) => p > anchor + 0.05)
+      : points.findLast((p) => p < anchor - 0.05)
   if (next === undefined) return false
   glide(next)
   remember()
@@ -198,19 +245,34 @@ function onScroll({ deltaY, event }: { deltaY: number; event: Event }) {
 
 // Au doigt : la page ne suit pas l'élan du système, un balayage appelle la scène voisine.
 let touch: { x: number; y: number } | null = null
-addEventListener('touchstart', (e) => (touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null), { passive: true })
-addEventListener('touchmove', (e) => {
-  if (flat || !touch || e.touches.length !== 1) return
-  const dy = touch.y - e.touches[0].clientY
-  if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(touch.x - e.touches[0].clientX)) return
-  touch = null
-  step(Math.sign(dy))
-}, { passive: true })
+addEventListener(
+  'touchstart',
+  (e) =>
+    (touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null),
+  { passive: true },
+)
+addEventListener(
+  'touchmove',
+  (e) => {
+    if (flat || !touch || e.touches.length !== 1) return
+    const dy = touch.y - e.touches[0].clientY
+    if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(touch.x - e.touches[0].clientX)) return
+    touch = null
+    step(Math.sign(dy))
+  },
+  { passive: true },
+)
 
 addEventListener('keydown', (e) => {
   if (flat || e.ctrlKey || e.metaKey || e.altKey) return
   if (e.key === ' ' && (e.target as Element).closest('a, button')) return
-  const direction = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key]
+  const direction = {
+    ArrowDown: 1,
+    PageDown: 1,
+    ' ': e.shiftKey ? -1 : 1,
+    ArrowUp: -1,
+    PageUp: -1,
+  }[e.key]
   if (direction) step(direction)
   else if (e.key === 'Home' || e.key === 'End') {
     goTo(e.key === 'Home' ? 'accueil' : 'ecrire')
@@ -248,7 +310,14 @@ function restart() {
 
 /* Au défilement, on voyage de scène en scène. Depuis le menu, ou pour un lien lointain, rembobiner tout le site serait illisible :
    l'écran passe au noir, le nom s'y éclaire, et la scène demandée apparaît en fondu. */
-const PASSAGE = { close: [0, 280], jump: 300, write: [280, 450], light: [300, 950], fade: [1030, 1230], leave: [1230, 1650] } as const
+const PASSAGE = {
+  close: [0, 280],
+  jump: 300,
+  write: [280, 450],
+  light: [300, 950],
+  fade: [1030, 1230],
+  leave: [1230, 1650],
+} as const
 let passage: { target: number; clock: number; jumped: boolean } | null = null
 function pass(target: number) {
   rewind = null
@@ -273,10 +342,14 @@ function goTo(id: string, { immediate = false, menu = false } = {}) {
   if (!immediate && !reduced.matches) {
     // Déjà sur place : rien à charger.
     if (!passage && Math.abs(time() - panel.stop) < 0.02) return
-    if (menu || passage || Math.abs(sceneAt(time()) - sceneAt(panel.stop)) > 1) return pass(panel.stop)
+    if (menu || passage || Math.abs(sceneAt(time()) - sceneAt(panel.stop)) > 1)
+      return pass(panel.stop)
     if (through(time(), panel.stop)) return glide(panel.stop)
     const distance = Math.abs(top - scrollY) / innerHeight
-    lenis.scrollTo(top, { duration: Math.min(1.4 + distance * 0.16, 3.4), easing: (x) => 1 - (1 - x) ** 4 })
+    lenis.scrollTo(top, {
+      duration: Math.min(1.4 + distance * 0.16, 3.4),
+      easing: (x) => 1 - (1 - x) ** 4,
+    })
   } else {
     lenis.scrollTo(top, { immediate: true })
   }
@@ -286,7 +359,8 @@ function goTo(id: string, { immediate = false, menu = false } = {}) {
 const chapters = [...document.querySelectorAll<HTMLAnchorElement>('[data-chapter]')]
 let aimed: Element | null = null
 function showChapter() {
-  for (const a of chapters) a.classList.toggle('is-shown', aimed ? a === aimed : a.hasAttribute('aria-current'))
+  for (const a of chapters)
+    a.classList.toggle('is-shown', aimed ? a === aimed : a.hasAttribute('aria-current'))
 }
 /* R O M E est un menu : à la fin de l'ouverture, il annonce une fois ses quatre chapitres. */
 let announcing = 0
@@ -304,12 +378,14 @@ function quiet() {
 }
 for (const a of chapters) {
   const name = a.querySelector('span')!
-  name.replaceChildren(...[...name.textContent!].map((letter, i) => {
-    const el = document.createElement('i')
-    el.style.setProperty('--i', String(i))
-    el.textContent = letter
-    return el
-  }))
+  name.replaceChildren(
+    ...[...name.textContent!].map((letter, i) => {
+      const el = document.createElement('i')
+      el.style.setProperty('--i', String(i))
+      el.textContent = letter
+      return el
+    }),
+  )
   name.dataset.hint = a.dataset.hint
   const aim = (to: Element | null) => () => {
     quiet()
@@ -338,7 +414,8 @@ function closeMenu(after = 0) {
   setTimeout(() => menu.close(), after + (reduced.matches ? 0 : 260))
 }
 menu.querySelector('.close')!.addEventListener('click', () => closeMenu())
-for (const type of ['touchstart', 'touchmove', 'wheel', 'keydown']) menu.addEventListener(type, (e) => e.stopPropagation(), { passive: true })
+for (const type of ['touchstart', 'touchmove', 'wheel', 'keydown'])
+  menu.addEventListener(type, (e) => e.stopPropagation(), { passive: true })
 
 // Le défilement ouvre les périodes deux par deux ; un clic ouvre ou referme la période touchée.
 const jobs = [...document.querySelectorAll<HTMLButtonElement>('.jobs button')]
@@ -396,7 +473,10 @@ copy.addEventListener('click', async () => {
 /* Au clavier, choisir un chapitre amène le focus sur son titre : la touche Tab continue dans la scène, pas dans le menu. */
 let expected: string | null = null
 // Les scènes sans bouton ont aussi leur arrêt : la touche Tab n'en saute aucune.
-for (const title of document.querySelectorAll<HTMLElement>(':is(#rencontre, #ouvrages, #calcul, #scan) h2')) title.tabIndex = 0
+for (const title of document.querySelectorAll<HTMLElement>(
+  ':is(#rencontre, #ouvrages, #calcul, #scan) h2',
+))
+  title.tabIndex = 0
 function arrive() {
   const title = expected && document.querySelector<HTMLElement>(`#${expected} :is(h1, h2, .mail)`)
   expected = null
@@ -440,9 +520,15 @@ document.addEventListener('focusin', (event) => {
 let seen = 0
 /** Dans la page défilante, la partie qu'on est en train de lire. Après une rotation, il serait trop tard pour la mesurer. */
 let reading = 'accueil'
-addEventListener('scroll', () => {
-  if (flat && innerWidth === seen) reading = panels.findLast((p) => p.el.getBoundingClientRect().top < innerHeight / 2)?.id ?? 'accueil'
-}, { passive: true })
+addEventListener(
+  'scroll',
+  () => {
+    if (flat && innerWidth === seen)
+      reading =
+        panels.findLast((p) => p.el.getBoundingClientRect().top < innerHeight / 2)?.id ?? 'accueil'
+  },
+  { passive: true },
+)
 /** Passe de la scène à la page défilante, ou l'inverse, en gardant l'endroit où l'on était. */
 function flatten(on: boolean) {
   if (on === flat) return
@@ -514,7 +600,13 @@ if (hover.matches) {
 
 /** Sans animation, la caméra ne voyage pas : elle passe d'un plan à l'autre. */
 const nearestStop = (t: number) => {
-  return panels.findLast((p) => t >= p.from && t <= p.to)?.stop ?? nearest(panels.map((p) => p.stop), t)
+  return (
+    panels.findLast((p) => t >= p.from && t <= p.to)?.stop ??
+    nearest(
+      panels.map((p) => p.stop),
+      t,
+    )
+  )
 }
 
 /** Les vues d'Axignis, et celle que l'on regarde. */
@@ -526,7 +618,9 @@ function updateDom(raw: number, t: number, ready: boolean) {
   // Et Rencontre revient un peu avant que le nom soit tout à fait recomposé.
   const early = !tall && anchor === 2 && t < 2.5 && performance.now() < lockedUntil
   for (const { el, id, from, to } of panels) {
-    const here = (t >= from && t <= to && !(leaving && id === 'ouvrages')) || (early && t >= from && (id === 'rencontre' || id === 'portrait'))
+    const here =
+      (t >= from && t <= to && !(leaving && id === 'ouvrages')) ||
+      (early && t >= from && (id === 'rencontre' || id === 'portrait'))
     el.classList.toggle('is-on', ready && here)
   }
   root.classList.toggle('is-open', intro > 0.86)
@@ -542,9 +636,10 @@ function updateDom(raw: number, t: number, ready: boolean) {
     if (at === JOBS && current !== jobsRank) {
       jobsRank = current
       closed.clear()
-      if (only !== null) jobs.forEach((_, i) => {
-        if (i !== only) closed.add(i)
-      })
+      if (only !== null)
+        jobs.forEach((_, i) => {
+          if (i !== only) closed.add(i)
+        })
       only = null
     }
     for (const [i, { el, rank, toggle, step }] of items.entries()) {
@@ -555,15 +650,18 @@ function updateDom(raw: number, t: number, ready: boolean) {
     }
   }
   const chapter = chapterAt(t)
-  if (t >= WORK[0] && t <= WORK[1]) view = panels.findLast((p) => p.id !== 'portrait' && t >= p.from - 0.3)?.id ?? view
+  if (t >= WORK[0] && t <= WORK[1])
+    view = panels.findLast((p) => p.id !== 'portrait' && t >= p.from - 0.3)?.id ?? view
   const work = panels.find((p) => t >= p.from && t <= p.to)?.id
   // Chaque projet a ses propres vues : seules celles du projet en cours sont proposées.
   for (const side of sides) {
-    side.hidden = (t < PANTRY) !== AXIGNIS.includes(side.dataset.side!)
+    side.hidden = t < PANTRY !== AXIGNIS.includes(side.dataset.side!)
     setAttr(side, 'aria-current', side.dataset.side === view ? 'true' : null)
   }
   for (const link of links) {
-    const on = link.dataset.chapter === chapter || (work !== undefined && link.dataset.work?.split(' ').includes(work))
+    const on =
+      link.dataset.chapter === chapter ||
+      (work !== undefined && link.dataset.work?.split(' ').includes(work))
     setAttr(link, 'aria-current', on ? 'true' : null)
   }
   showChapter()
@@ -572,8 +670,11 @@ function updateDom(raw: number, t: number, ready: boolean) {
 // L'ouverture ne se joue que si l'on arrive en haut de page, et cède au premier geste.
 // Recharger la page, ou y revenir depuis un autre site, ramène à la scène quittée.
 const PLACE = 'scene'
-const arrival = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type
-const left = arrival === 'reload' || arrival === 'back_forward' ? Number(sessionStorage.getItem(PLACE)) : 0
+const arrival = (
+  performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+)?.type
+const left =
+  arrival === 'reload' || arrival === 'back_forward' ? Number(sessionStorage.getItem(PLACE)) : 0
 addEventListener('pagehide', () => sessionStorage.setItem(PLACE, String(flat ? 0 : anchor)))
 let intro = reduced.matches || location.hash || left ? 1 : 0
 let hurry = 1
@@ -586,7 +687,8 @@ for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
 let life = 0
 let stirred = 0
 let seenAt = -1
-for (const type of ['pointermove', 'pointerdown', 'wheel', 'keydown']) addEventListener(type, () => (stirred = performance.now()), { passive: true })
+for (const type of ['pointermove', 'pointerdown', 'wheel', 'keydown'])
+  addEventListener(type, () => (stirred = performance.now()), { passive: true })
 
 let last = 0
 function tick(now: number) {
@@ -643,11 +745,15 @@ function tick(now: number) {
     const part = (from: number, to: number) => ramp(passage!.clock, from, to)
     // Le faisceau traverse le nom, puis toute la lumière s'allume.
     const light = smoothstep(part(...PASSAGE.light))
-    veilWord.passage(part(...PASSAGE.close) - part(...PASSAGE.leave), part(...PASSAGE.write) - part(...PASSAGE.fade), {
-      x: (-0.35 + 0.85 * light) * width,
-      width: width * (0.25 + 0.5 * light),
-      force: 1 - Math.max(light - 0.45, 0) / 0.55,
-    })
+    veilWord.passage(
+      part(...PASSAGE.close) - part(...PASSAGE.leave),
+      part(...PASSAGE.write) - part(...PASSAGE.fade),
+      {
+        x: (-0.35 + 0.85 * light) * width,
+        width: width * (0.25 + 0.5 * light),
+        force: 1 - Math.max(light - 0.45, 0) / 0.55,
+      },
+    )
     if (passage.clock >= PASSAGE.leave[1]) {
       passage = null
       veil.hidden = true
@@ -671,10 +777,18 @@ function tick(now: number) {
   if (shade.style.opacity !== '1') shade.style.opacity = String(ramp(intro, 0.55, 1))
   const state = clothAt(t)
   const calm = ramp(t, INSIDE, INSIDE + 0.7)
-  cloth?.render(state, strips, life, t, calm, {
-    x: -0.55 + eased.x * 0.4 + Math.sin(life * 0.16) * 0.1,
-    y: -0.35 - eased.y * 0.25,
-  }, beam)
+  cloth?.render(
+    state,
+    strips,
+    life,
+    t,
+    calm,
+    {
+      x: -0.55 + eased.x * 0.4 + Math.sin(life * 0.16) * 0.1,
+      y: -0.35 - eased.y * 0.25,
+    },
+    beam,
+  )
 }
 
 let fontsReady = false

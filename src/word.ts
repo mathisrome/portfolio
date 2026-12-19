@@ -1,5 +1,14 @@
 import { CAP, COUNTER, GAPS, LETTERS } from './letters'
-import { type Beam, counterLight, HOLD, INSIDE, ramp, shots, smoothstep, wordWipe } from './timeline'
+import {
+  type Beam,
+  counterLight,
+  HOLD,
+  INSIDE,
+  ramp,
+  shots,
+  smoothstep,
+  wordWipe,
+} from './timeline'
 
 const WHITE = '#f2f2f2'
 
@@ -9,7 +18,8 @@ const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
 const clamp = (x: number) => ramp(x, 0, 1)
 
 /** Même loi d'ouverture que les bandes de l'étoffe (voir cloth.ts). */
-const opening = (wipe: number, i: number, n: number) => smoothstep(clamp(wipe * 1.6 - (i / n) * 0.6))
+const opening = (wipe: number, i: number, n: number) =>
+  smoothstep(clamp(wipe * 1.6 - (i / n) * 0.6))
 
 /** ROME, à plat : quatre tracés vectoriels redessinés nets à chaque échelle. */
 export class Word {
@@ -50,10 +60,17 @@ export class Word {
       const line = CAP / 2 + 130
       name = Math.max(top, bottom)
       this.base = [
-        { x: -bottom / 2 + w[0] / 2, y: -line }, { x: -bottom / 2 + top - w[1] / 2, y: -line },
-        { x: -bottom / 2 + w[2] / 2, y: line }, { x: bottom / 2 - w[3] / 2, y: line },
+        { x: -bottom / 2 + w[0] / 2, y: -line },
+        { x: -bottom / 2 + top - w[1] / 2, y: -line },
+        { x: -bottom / 2 + w[2] / 2, y: line },
+        { x: bottom / 2 - w[3] / 2, y: line },
       ]
-      this.away = [{ x: -800, y: -4400 }, { x: 3400, y: -4400 }, { x: -800, y: 4400 }, { x: 3400, y: 4400 }]
+      this.away = [
+        { x: -800, y: -4400 },
+        { x: 3400, y: -4400 },
+        { x: -800, y: 4400 },
+        { x: 3400, y: 4400 },
+      ]
     } else {
       const total = w.reduce((a, b) => a + b) + GAPS.reduce((a, b) => a + b)
       let x = -total / 2
@@ -69,12 +86,18 @@ export class Word {
     const list = shots(portrait)
     this.times = list.map((s) => s.t)
     this.frames = list.map((s) => {
-      const fit = s.focus === 'word' ? (name * width) / (width - 2 * edge) : s.span ? w[s.focus] / s.span : s.minW
+      const fit =
+        s.focus === 'word'
+          ? (name * width) / (width - 2 * edge)
+          : s.span
+            ? w[s.focus] / s.span
+            : s.minW
       const h = Math.max(s.h, (fit * height) / width)
       const c = s.focus === 'word' ? { x: 0, y: 0 } : this.place(s.focus, s.apart)
       if (s.side) {
         const way = s.side === 'left' ? 1 : -1
-        c.x += way * (((width / 2 - edge) * h) / height - (s.focus === 'word' ? name : w[s.focus]) / 2)
+        c.x +=
+          way * (((width / 2 - edge) * h) / height - (s.focus === 'word' ? name : w[s.focus]) / 2)
       }
       let y = c.y - s.oy * h
       // Sur un écran bas et large, le nom remonte : il garde une marge au-dessus de la ligne de progression.
@@ -84,7 +107,10 @@ export class Word {
   }
 
   private place(i: number, apart: number) {
-    return { x: this.base[i].x + this.away[i].x * apart, y: this.base[i].y + this.away[i].y * apart }
+    return {
+      x: this.base[i].x + this.away[i].x * apart,
+      y: this.base[i].y + this.away[i].y * apart,
+    }
   }
 
   /** Le cadrage à l'instant t : centre, hauteur visible (en logarithme) et écart des lettres. */
@@ -112,7 +138,10 @@ export class Word {
     // Le portrait et le texte posés dessus ne suivent plus le nom quand il repart : ils s'effacent sur place.
     const rest = this.frame(Math.min(t, HOLD[this.portrait ? 1 : 0]))
     const size = height / Math.exp(rest[2])
-    this.ledge = { y: height / 2 + (this.place(0, rest[3]).y - CAP / 2 - rest[1]) * size, height: CAP * size }
+    this.ledge = {
+      y: height / 2 + (this.place(0, rest[3]).y - CAP / 2 - rest[1]) * size,
+      height: CAP * size,
+    }
 
     const ink = this.lit(beam)
     if (intro < 1) {
@@ -154,7 +183,12 @@ export class Word {
     const { ctx, height } = this
     const slope = 0.34
     const reach = (beam.width * 2.2) / (1 + slope * slope)
-    const g = ctx.createLinearGradient(beam.x - reach, height / 2 - reach * slope, beam.x + reach, height / 2 + reach * slope)
+    const g = ctx.createLinearGradient(
+      beam.x - reach,
+      height / 2 - reach * slope,
+      beam.x + reach,
+      height / 2 + reach * slope,
+    )
     for (let i = 0; i <= 16; i++) {
       const d = (i / 8 - 1) * 2.2
       const tone = Math.round(242 - (242 - (64 + 178 * Math.exp(-d * d))) * beam.force)
@@ -163,15 +197,29 @@ export class Word {
     return g
   }
 
-  private shape(path: Path2D, i: number, x: number, y: number, scale: number, apart: number, color: string | CanvasGradient) {
+  private shape(
+    path: Path2D,
+    i: number,
+    x: number,
+    y: number,
+    scale: number,
+    apart: number,
+    color: string | CanvasGradient,
+  ) {
     const { ctx, width, height } = this
     const p = this.place(i, apart)
     const placed = new Path2D()
-    placed.addPath(path, new DOMMatrix([
-      scale, 0, 0, scale,
-      width / 2 + (p.x - LETTERS[i].width / 2 - x) * scale,
-      height / 2 + (p.y - LETTERS[i].height / 2 - y) * scale,
-    ]))
+    placed.addPath(
+      path,
+      new DOMMatrix([
+        scale,
+        0,
+        0,
+        scale,
+        width / 2 + (p.x - LETTERS[i].width / 2 - x) * scale,
+        height / 2 + (p.y - LETTERS[i].height / 2 - y) * scale,
+      ]),
+    )
     ctx.fillStyle = color
     ctx.fill(placed)
     if (typeof color !== 'string') {
@@ -182,7 +230,13 @@ export class Word {
     }
   }
 
-  private letters(x: number, y: number, scale: number, apart: number, color: string | CanvasGradient) {
+  private letters(
+    x: number,
+    y: number,
+    scale: number,
+    apart: number,
+    color: string | CanvasGradient,
+  ) {
     this.paths.forEach((path, i) => {
       this.shape(path, i, x, y, scale, apart, color)
     })
