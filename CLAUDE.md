@@ -19,6 +19,8 @@ npm run format   # met en forme le TS et le CSS (Biome) et corrige ce que Stylel
 npm run check    # vérifie la mise en forme et le lint, sans rien modifier
 ```
 
+`npm install` installe aussi un hook git pre-commit (Lefthook, `lefthook.yml`) : il met en forme les fichiers indexés, les réindexe, et bloque le commit si le lint échoue.
+
 `npm run check` et `npm run build` doivent passer avant toute pull request : la CI (`.github/workflows/ci.yml`) les lance sur chaque pull request, et la mise en ligne lance `npm run build`.
 
 ## Repères

@@ -10,7 +10,7 @@ npm run format   # met en forme le code (Biome) et corrige le CSS (Stylelint)
 npm run check    # vérifie mise en forme et lint, comme la CI
 ```
 
-Biome met en forme le TS et le CSS et lint le TS ; Stylelint lint le CSS. Les sources restent lisibles : c'est Vite qui minifie au build.
+Biome met en forme le TS et le CSS et lint le TS ; Stylelint lint le CSS. Les sources restent lisibles : c'est Vite qui minifie au build. Avant chaque commit, un hook (Lefthook, installé par `npm install`) fait la même chose sur les fichiers indexés.
 
 ## Comment ça marche
 
