@@ -1321,6 +1321,10 @@ html:not(.js) .flow .side {
 .js .menu.is-leaving > * {
   opacity: 0;
 }
+/* Menu ouvert, la page dessous ne défile plus d'elle-même ; main.ts ignore aussi les gestes et les touches. */
+.js:has(.menu[open]) {
+  overflow: hidden;
+}
 @keyframes allume {
   from {
     opacity: 0;
@@ -1686,8 +1690,8 @@ header button,
   }
 }
 
-/* Téléphones jusqu'à 830 px de haut : les textes se resserrent pour que rien ne sorte de la scène. */
-@media (aspect-ratio <= 9 / 10) and (height <= 830px) and (width <= 599px),
+/* Téléphones jusqu'à 880 px de haut : les textes se resserrent pour que rien ne sorte de la scène. */
+@media (aspect-ratio <= 9 / 10) and (height <= 880px) and (width <= 599px),
   (width <= 379px) and (height <= 930px) and (aspect-ratio <= 9 / 10) {
   :root {
     --text: 0.96rem;
@@ -1702,6 +1706,9 @@ header button,
   }
   dl {
     gap: 0.3rem;
+  }
+  .js .panel--meet dl {
+    gap: 0.2rem;
   }
   .js .panel--work {
     inset: 12% var(--edge) 11.5%;
