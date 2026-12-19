@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Le site tient sur une seule page : les chapitres (#rencontre, #ouvrages…) n'ont pas d'adresse à part. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://mathisrome.fr/</loc>
+  </url>
+</urlset>

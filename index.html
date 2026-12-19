@@ -6,9 +6,12 @@
     <title>Mathis Rome, développeur Symfony</title>
     <meta name="description" content="Je suis Mathis Rome, développeur Symfony à Lyon. Découvrez mes projets, Axignis et Pantry Stock, et mon parcours." />
     <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
     <meta property="og:title" content="Mathis Rome, développeur Symfony" />
     <meta property="og:description" content="Je suis développeur Symfony à Lyon. Découvrez mes projets, Axignis et Pantry Stock, et mon parcours." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:site_name" content="Mathis Rome" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:image" content="%VITE_SITE_URL%/partage.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -16,6 +19,22 @@
     <meta property="og:image:alt" content="ROME, en lettres blanches sur un costume rayé noir" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <!-- Fiche lue par Google : qui est Mathis Rome, son métier, ses profils. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Mathis Rome",
+        "url": "%VITE_SITE_URL%/",
+        "image": "%VITE_SITE_URL%/portrait.webp",
+        "jobTitle": "Développeur Symfony",
+        "worksFor": { "@type": "Organization", "name": "Webnet" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "ESGI" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Lyon", "addressCountry": "FR" },
+        "knowsAbout": ["Symfony", "PHP", "Doctrine", "PostgreSQL", "TypeScript", "Docker"],
+        "sameAs": ["https://github.com/mathisrome"]
+      }
+    </script>
     <script>document.documentElement.classList.add('js')</script>
     <!-- Rien ne s'affiche avant la mise en forme : sinon la page brute, photo comprise, apparaît un instant. -->
     <style>html { background: #000; } .js .stage { visibility: hidden; }</style>
