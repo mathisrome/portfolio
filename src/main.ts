@@ -303,14 +303,7 @@ function quiet() {
   showChapter()
 }
 for (const a of chapters) {
-  const name = a.querySelector('span')!
-  name.replaceChildren(...[...name.textContent!].map((letter, i) => {
-    const el = document.createElement('i')
-    el.style.setProperty('--i', String(i))
-    el.textContent = letter
-    return el
-  }))
-  name.dataset.hint = a.dataset.hint
+  a.querySelector('span')!.dataset.hint = a.dataset.hint
   const aim = (to: Element | null) => () => {
     quiet()
     aimed = to
@@ -333,9 +326,12 @@ function openMenu() {
   menu.classList.remove('is-leaving')
   menu.showModal()
 }
+/** Le contenu du menu s'efface tout de suite ; le fond noir attend `after` ms, le temps que l'écran de passage se ferme derrière lui. */
 function closeMenu(after = 0) {
-  setTimeout(() => menu.classList.add('is-leaving'), after)
-  setTimeout(() => menu.close(), after + (reduced.matches ? 0 : 260))
+  const wait = Math.max(after, 100)
+  menu.style.setProperty('--wait', `${wait}ms`)
+  menu.classList.add('is-leaving')
+  setTimeout(() => menu.close(), reduced.matches ? 0 : wait + 160)
 }
 menu.querySelector('.close')!.addEventListener('click', () => closeMenu())
 for (const type of ['touchstart', 'touchmove', 'wheel', 'keydown']) menu.addEventListener(type, (e) => e.stopPropagation(), { passive: true })
@@ -458,7 +454,8 @@ function flatten(on: boolean) {
   root.classList.toggle('is-doc', on)
   if ('scrollRestoration' in history) history.scrollRestoration = on ? 'auto' : 'manual'
   if (on) {
-    root.classList.remove('is-light', 'in-work', 'is-home')
+    root.classList.remove('is-light', 'in-work')
+    setHome(false, true)
     for (const { items } of sequences) for (const { el } of items) el.classList.add('is-lit')
     reading = id ?? 'accueil'
     if (reading !== 'accueil') document.getElementById(reading)!.scrollIntoView()
@@ -502,6 +499,24 @@ function resize() {
   previous = ''
 }
 
+/* Entre l'accueil et R O M E, le menu s'efface, change de forme sans être vu, puis revient : rien ne glisse ni ne se coupe. */
+const headerNav = header.querySelector('nav')!
+let home: boolean | null = null
+let homeTimer = 0
+function setHome(on: boolean, now = false) {
+  if (on === home) return
+  home = on
+  clearTimeout(homeTimer)
+  const apply = () => {
+    root.classList.toggle('is-home', on)
+    headerNav.classList.remove('is-fading')
+  }
+  // Tant que le menu est caché (ouverture, page défilante), il change de forme aussitôt.
+  if (now || reduced.matches || !root.classList.contains('is-open')) return apply()
+  headerNav.classList.add('is-fading')
+  homeTimer = window.setTimeout(apply, 160)
+}
+
 const pointer = { x: 0, y: 0 }
 const eased = { x: 0, y: 0 }
 let tall = false
@@ -532,8 +547,8 @@ function updateDom(raw: number, t: number, ready: boolean) {
   root.classList.toggle('is-open', intro > 0.86)
   root.style.setProperty('--progress', (raw / LENGTH).toFixed(4))
   root.classList.toggle('is-light', isLight(t))
-  // Sur l'accueil, le menu s'écrit en entier ; en le quittant, il se referme sur R O M E.
-  root.classList.toggle('is-home', !tall && t < 0.5)
+  // Sur l'accueil, le menu s'écrit en entier ; en le quittant, il redevient R O M E.
+  setHome(!tall && t < 0.5)
   // Hors du passage dans le O, le fond est uni : les deux liens de droite gardent le même blanc.
   root.classList.toggle('is-plain', !isLight(t) && (t < 2.35 || t > 6.5) && !(t > 12.5 && t < 15.2))
   root.classList.toggle('in-work', t >= WORK[0] && t <= WORK[1] && !leaving)
