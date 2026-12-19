@@ -409,6 +409,8 @@ html:not(.js) .flow .side { margin-left: 1.6rem; }
 /* Le fond arrive d'abord, le contenu ensuite ; en partant, le contenu s'efface avant le fond. Le texte du menu ne passe jamais sur celui de la page. */
 .js .menu[open] > * { animation: allume 0.2s 0.1s backwards; transition: opacity 0.12s; }
 .js .menu.is-leaving, .js .menu.is-leaving > * { opacity: 0; }
+/* Menu ouvert, la page dessous ne défile plus d'elle-même ; main.ts ignore aussi les gestes et les touches. */
+.js:has(.menu[open]) { overflow: hidden; }
 @keyframes allume { from { opacity: 0; } }
 /* Au doigt, le navigateur n'encadre pas ce que l'on touche : le menu répond lui-même. */
 header a, header button, .menu a, .menu button { -webkit-tap-highlight-color: transparent; }
