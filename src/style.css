@@ -509,12 +509,13 @@ header a, header button, .menu a, .menu button { -webkit-tap-highlight-color: tr
   .js .phases button { padding-block: 0.9rem; margin-block: -0.9rem; }
 }
 
-/* Téléphones jusqu'à 830 px de haut : les textes se resserrent pour que rien ne sorte de la scène. */
-@media (max-aspect-ratio: 9/10) and (max-height: 830px) and (max-width: 599px), (max-width: 379px) and (max-height: 930px) and (max-aspect-ratio: 9/10) {
+/* Téléphones jusqu'à 880 px de haut : les textes se resserrent pour que rien ne sorte de la scène. */
+@media (max-aspect-ratio: 9/10) and (max-height: 880px) and (max-width: 599px), (max-width: 379px) and (max-height: 930px) and (max-aspect-ratio: 9/10) {
   :root { --text: 0.96rem; --small: 0.87rem; }
   h2 { font-size: 1.5rem; }
   .panel > * + *, .panel--work div > * + * { margin-top: 0.7rem; }
   dl { gap: 0.3rem; }
+  .js .panel--meet dl { gap: 0.2rem; }
   .js .panel--work { inset: 12% var(--edge) 11.5%; gap: 0.9rem; }
   .js .panel--shot { inset: 12% 0 11.5% var(--edge); }
   .panel--work h2 { font-size: 2.2rem; }

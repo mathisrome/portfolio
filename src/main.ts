@@ -367,6 +367,7 @@ CHAPTERS.forEach(([id, from], i) => {
   mark.href = `#${id}`
   mark.tabIndex = -1
   mark.textContent = document.querySelector(`[data-chapter=${id}]`)!.getAttribute('aria-label')
+  mark.title = mark.textContent ?? ''
   const length = (CHAPTERS[i + 1]?.[1] ?? LENGTH) - start
   mark.style.cssText = `--from: ${start / LENGTH}; --share: ${length / LENGTH}`
   marks.append(mark)
