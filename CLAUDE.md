@@ -4,7 +4,10 @@ Portfolio statique : Vite, TypeScript, WebGL natif et Lenis. Le fonctionnement d
 
 ## Règle
 
-Avant d'ouvrir une pull request, lancer une revue du code (`/code-review`) sur les changements et corriger ce qu'elle trouve.
+Avant d'ouvrir une pull request :
+
+1. Lancer une revue du code (`/code-review`) sur les changements et corriger ce qu'elle trouve.
+2. Ouvrir le site avec Playwright (`npm run dev`) et regarder les changements avec les animations normales, comme un visiteur : ne pas émuler `prefers-reduced-motion: reduce`, qui saute l'ouverture et les transitions (`reduced` dans `main.ts`). Arriver sans `#ancre` pour voir l'ouverture, puis avancer scène par scène à la molette ou au clavier.
 
 ## Commandes
 
