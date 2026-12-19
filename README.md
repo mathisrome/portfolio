@@ -26,6 +26,13 @@ La page ne défile pas : `.stage` est fixe et le scroll fait avancer un temps `t
 
 - `public/portrait.webp` : portrait détouré en noir et blanc, à remplacer pour changer de photo.
 - `public/axignis.webp`, `public/pantry-scan.webp`, `public/pantry-liste.webp` : captures des applications, en gris, prises sur des copies locales avec des données fictives.
+- Chaque image a des versions réduites (`portrait-640.webp`…), listées dans son `srcset` dans `index.html` : le navigateur prend la plus petite qui suffit à l'écran. Après avoir changé une image, les refaire :
+
+  ```bash
+  cd public && for w in 640 960 1280; do cwebp -q 82 -m 6 -resize $w 0 portrait.webp -o portrait-$w.webp; done
+  ```
+
+  Largeurs : portrait 640, 960, 1280 ; axignis 1000, 1400 ; axignis-mobile 680 ; pantry-scan et pantry-liste 400, 560.
 - Autres projets.
 
 ## Mise en ligne
