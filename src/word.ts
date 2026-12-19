@@ -38,7 +38,8 @@ export class Word {
     this.ratio = Math.min(devicePixelRatio, 2)
     this.canvas.width = Math.round(width * this.ratio)
     this.canvas.height = Math.round(height * this.ratio)
-    const portrait = (this.portrait = width / height < 0.9)
+    const portrait = width / height < 0.9
+    this.portrait = portrait
     const w = LETTERS.map((l) => l.width)
     let name: number
 
@@ -182,7 +183,9 @@ export class Word {
   }
 
   private letters(x: number, y: number, scale: number, apart: number, color: string | CanvasGradient) {
-    this.paths.forEach((path, i) => this.shape(path, i, x, y, scale, apart, color))
+    this.paths.forEach((path, i) => {
+      this.shape(path, i, x, y, scale, apart, color)
+    })
   }
 
   private clipped(wipe: number, strips: number, draw: () => void) {

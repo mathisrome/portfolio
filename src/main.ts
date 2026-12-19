@@ -276,7 +276,7 @@ function goTo(id: string, { immediate = false, menu = false } = {}) {
     if (menu || passage || Math.abs(sceneAt(time()) - sceneAt(panel.stop)) > 1) return pass(panel.stop)
     if (through(time(), panel.stop)) return glide(panel.stop)
     const distance = Math.abs(top - scrollY) / innerHeight
-    lenis.scrollTo(top, { duration: Math.min(1.4 + distance * 0.16, 3.4), easing: (x) => 1 - Math.pow(1 - x, 4) })
+    lenis.scrollTo(top, { duration: Math.min(1.4 + distance * 0.16, 3.4), easing: (x) => 1 - (1 - x) ** 4 })
   } else {
     lenis.scrollTo(top, { immediate: true })
   }
@@ -542,7 +542,9 @@ function updateDom(raw: number, t: number, ready: boolean) {
     if (at === JOBS && current !== jobsRank) {
       jobsRank = current
       closed.clear()
-      if (only !== null) jobs.forEach((_, i) => i !== only && closed.add(i))
+      if (only !== null) jobs.forEach((_, i) => {
+        if (i !== only) closed.add(i)
+      })
       only = null
     }
     for (const [i, { el, rank, toggle, step }] of items.entries()) {
