@@ -405,6 +405,7 @@ html:not(.js) .flow .side { margin-left: 1.6rem; }
 .menu nav a::first-letter { color: #fff; }
 .menu nav a[aria-current] { color: #fff; }
 .menu .close { align-self: flex-end; padding: 0.8rem 0; margin-block: -0.8rem; border: 0; background: none; color: inherit; font: 500 var(--small) / 1.5 'Hanken Grotesk Variable', Arial, sans-serif; cursor: pointer; }
+.menu .profiles { display: flex; flex-wrap: wrap; gap: 1.1rem 1.6rem; }
 .menu .link { padding-block: 0.7rem; margin-block: -0.7rem; }
 
 @media (max-aspect-ratio: 9/10) {
@@ -416,7 +417,7 @@ html:not(.js) .flow .side { margin-left: 1.6rem; }
   .js .wide { display: none; }
   .js .panel--meet dl div { grid-template-columns: 5.2rem 1fr; gap: 0.5rem; }
   .js .open { display: block; }
-  html:not(.js) .out a:first-child { display: none; }
+  html:not(.js) .out a { display: none; }
   .js .panel--end { grid-template-columns: 1fr; bottom: max(1.75rem, env(safe-area-inset-bottom)); gap: 1.3rem; }
   .js .panel--end .more { grid-area: auto; gap: 1.1rem 1.6rem; }
   .js .panel--hero { display: block; bottom: max(1.75rem, env(safe-area-inset-bottom)); }
