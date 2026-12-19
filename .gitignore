@@ -6,3 +6,4 @@ dist
 
 # Photos originales : seules les versions détourées sont publiées
 contenu
+.env

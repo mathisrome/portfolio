@@ -26,6 +26,8 @@ La page ne défile pas : `.stage` est fixe et le scroll fait avancer un temps `t
 
 ## Mise en ligne
 
-Indiquer l'adresse publique du site dans `.env` (`VITE_SITE_URL`) : LinkedIn et les messageries en ont besoin pour afficher l'image de partage (`public/partage.jpg`).
+Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/pages.yml`).
+
+L'adresse publique du site (`VITE_SITE_URL`) est indiquée dans ce fichier, et dans `.env` pour un build local : LinkedIn et les messageries en ont besoin pour afficher l'image de partage (`public/partage.jpg`).
 
 Sur un écran trop bas pour une scène (téléphone à l'horizontale, fort zoom), le site devient une page qui défile : classe `is-doc`, fonction `flatten` dans `main.ts`.
