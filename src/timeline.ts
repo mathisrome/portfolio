@@ -7,7 +7,7 @@ export const LENGTH = 19.6
 
 /* ---------- Les étoffes ---------- */
 
-export const CLOTH = { suit: 0, satin: 1, poplin: 2, charcoal: 3, black: 4 } as const
+const CLOTH = { suit: 0, satin: 1, poplin: 2, charcoal: 3 } as const
 
 export interface ClothState {
   from: number
@@ -16,7 +16,8 @@ export interface ClothState {
   wipe: number
 }
 
-const ramp = (t: number, a: number, b: number) => Math.min(Math.max((t - a) / (b - a), 0), 1)
+export const ramp = (t: number, a: number, b: number) => Math.min(Math.max((t - a) / (b - a), 0), 1)
+export const smoothstep = (x: number) => x * x * (3 - 2 * x)
 
 /** Fin du moment où le nom sert d'appui au portrait, en largeur puis en hauteur. */
 export const HOLD = [2.02, 1.55] as const
@@ -77,7 +78,6 @@ export function beamAt(t: number, intro: number, sweep: number, width: number, t
   const home = smoothstep(ramp(t, LENGTH + 0.2, LENGTH + 1))
   return { x: sweep * width, width: width * 0.62 + (size - width * 0.62) * home, force: 0.45 * (1 - close) + home }
 }
-const smoothstep = (x: number) => x * x * (3 - 2 * x)
 
 /* ---------- Le cadrage du nom ---------- */
 
@@ -161,13 +161,17 @@ export const JOBS = [14.9, 16.3]
 /** Les étapes de la chaîne IA d'Axignis, du besoin à la livraison. */
 export const PHASES = [7.75, 8.6, 9.3, 10]
 
+/** Où la scène se pose dans une étape de la chaîne IA, ou dans une période du parcours. */
+export const phaseRest = (i: number) => PHASES[i] + 0.25
+export const jobRest = (i: number) => JOBS[i] + 0.4
+
 /** Les points de repos : quand on lâche la molette, la scène rejoint le suivant. */
 export const rests = (tall: boolean) => [
   0, ...(tall ? [1.35, 2.3] : [2]), 5, 6.8,
-  ...PHASES.map((t) => t + 0.25), 11.9, 13.7,
-  ...JOBS.map((t) => t + 0.4), LENGTH,
+  ...PHASES.map((_, i) => phaseRest(i)), 11.9, 13.7,
+  ...JOBS.map((_, i) => jobRest(i)), LENGTH,
 ]
 
 /** Le début de chaque chapitre. */
 export const CHAPTERS = [['rencontre', 0.9], ['ouvrages', 2.95], ['metier', 14.7], ['ecrire', 18.5]] as const
-export const chapterAt = (t: number) => CHAPTERS.filter(([, from]) => t >= from).pop()?.[0] ?? ''
+export const chapterAt = (t: number) => CHAPTERS.findLast(([, from]) => t >= from)?.[0] ?? ''

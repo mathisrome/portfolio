@@ -1,18 +1,15 @@
 import { CAP, COUNTER, GAPS, LETTERS } from './letters'
-import { type Beam, counterLight, HOLD, INSIDE, shots, wordWipe } from './timeline'
+import { type Beam, counterLight, HOLD, INSIDE, ramp, shots, smoothstep, wordWipe } from './timeline'
 
-export const WHITE = '#f2f2f2'
+const WHITE = '#f2f2f2'
 
 /** Marge gardée sous le nom, en px. */
 const FOOT = 26
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
-const clamp = (x: number) => Math.min(Math.max(x, 0), 1)
+const clamp = (x: number) => ramp(x, 0, 1)
 
 /** Même loi d'ouverture que les bandes de l'étoffe (voir cloth.ts). */
-const opening = (wipe: number, i: number, n: number) => {
-  const x = clamp(wipe * 1.6 - (i / n) * 0.6)
-  return x * x * (3 - 2 * x)
-}
+const opening = (wipe: number, i: number, n: number) => smoothstep(clamp(wipe * 1.6 - (i / n) * 0.6))
 
 /** ROME, à plat : quatre tracés vectoriels redessinés nets à chaque échelle. */
 export class Word {
@@ -28,6 +25,7 @@ export class Word {
   private width = 1
   private height = 1
   private ratio = 1
+  private portrait = false
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!
@@ -40,9 +38,9 @@ export class Word {
     this.ratio = Math.min(devicePixelRatio, 2)
     this.canvas.width = Math.round(width * this.ratio)
     this.canvas.height = Math.round(height * this.ratio)
-    const portrait = width / height < 0.9
+    const portrait = (this.portrait = width / height < 0.9)
     const w = LETTERS.map((l) => l.width)
-    let name = 0
+    let name: number
 
     if (portrait) {
       // En hauteur, le nom se plie : RO sur ME.
@@ -111,7 +109,7 @@ export class Word {
 
     // La première ligne de lettres : RO en hauteur, tout le mot en largeur.
     // Le portrait et le texte posés dessus ne suivent plus le nom quand il repart : ils s'effacent sur place.
-    const rest = this.frame(Math.min(t, HOLD[height > width ? 1 : 0]))
+    const rest = this.frame(Math.min(t, HOLD[this.portrait ? 1 : 0]))
     const size = height / Math.exp(rest[2])
     this.ledge = { y: height / 2 + (this.place(0, rest[3]).y - CAP / 2 - rest[1]) * size, height: CAP * size }
 
