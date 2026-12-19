@@ -14,6 +14,9 @@
   --text: clamp(1.02rem, 0.94rem + 0.3vw, 1.28rem);
   --small: clamp(0.92rem, 0.88rem + 0.14vw, 1.04rem);
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --name-font: 'Syncopate', 'Arial Black', sans-serif;
+  --dim: #bdbdbd;
+  --fade: linear-gradient(#000 78%, transparent);
   color-scheme: dark;
 }
 .is-light { --ink: #000; --soft: #474747; color-scheme: light; }
@@ -59,7 +62,7 @@ header { display: flex; justify-content: space-between; align-items: baseline; p
 header a, .works a { text-decoration: none; }
 header nav { display: flex; }
 header nav a { display: block; }
-header nav b { font: 700 1rem/1 'Syncopate', 'Arial Black', sans-serif; }
+header nav b { font: 700 1rem/1 var(--name-font); }
 .js header nav a { padding: 0.8rem 0.5rem; margin-block: -0.8rem; }
 .js header nav a:first-child { margin-left: -0.5rem; }
 html:not(.js) header nav { gap: 1.2rem; }
@@ -87,7 +90,7 @@ html:not(.js) header nav b { display: none; }
 .js header nav a { display: flex; align-items: center; }
 /* L'accueil montre les quatre mots entiers ; ailleurs, il n'en reste que les initiales. */
 html:not(.js) header nav em { display: none; }
-.js header nav em { display: grid; grid-template-columns: 0fr; font: 700 1rem/1 'Syncopate', 'Arial Black', sans-serif; letter-spacing: -0.02em; text-transform: uppercase; transition: grid-template-columns 0.9s var(--ease), margin 0.9s var(--ease); }
+.js header nav em { display: grid; grid-template-columns: 0fr; font: 700 1rem/1 var(--name-font); letter-spacing: -0.02em; text-transform: uppercase; transition: grid-template-columns 0.9s var(--ease), margin 0.9s var(--ease); }
 .js header nav u { min-width: 0; overflow: hidden; padding-block: 0.4em; text-decoration: none; opacity: 0; transition: opacity 0.35s; }
 .is-home header nav em { grid-template-columns: 1fr; }
 .is-home header nav u { opacity: 1; transition-duration: 0.6s; }
@@ -123,7 +126,7 @@ header nav b[data-accent]::after { content: 'É'; position: absolute; left: 0; t
   display: flex;
   overflow: hidden;
   padding-block: 0.4em;
-  font: 700 1rem/1 'Syncopate', 'Arial Black', sans-serif;
+  font: 700 1rem/1 var(--name-font);
   letter-spacing: -0.02em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -207,16 +210,15 @@ button.link { padding: 0; border: 0; background: none; color: inherit; font: inh
   bottom: calc(100% - var(--foot));
   width: min(60vw, (var(--foot) - 4rem) * 1.61);
   max-width: none;
-  -webkit-mask: linear-gradient(#000 78%, transparent);
-  mask: linear-gradient(#000 78%, transparent);
+  -webkit-mask: var(--fade);
+  mask: var(--fade);
 }
 /* Posé juste au-dessus des lettres, quelle que soit la fenêtre. */
 .js .panel--meet { left: var(--edge); bottom: calc(100% - var(--y, 60vh) + 4.5vh); width: min(40vw, 48rem); font-size: clamp(1rem, min(2.6vh, 1.7vw), 1.5rem); }
 .js .panel--meet dl { font-size: 0.9em; }
 .js .panel--meet dl div { grid-template-columns: max(7.5rem, 6.4em) 1fr; }
 .js .panel--meet > * + * { margin-top: clamp(0.7rem, 2.4vh, 1.4rem); }
-.js .panel--left { top: 50%; translate: 0 -50%; }
-.js .panel--left { left: var(--edge); }
+.js .panel--left { top: 50%; left: var(--edge); translate: 0 -50%; }
 
 /* Les projets gardent tous la même place : seul le contenu change. */
 .js .panel--work {
@@ -260,7 +262,7 @@ html:not(.js) .works { display: none; }
 .js .phones img { width: 23vw; height: min(100%, 47.9vw); min-width: 0; object-fit: cover; object-position: top; border-bottom: 0; border-radius: 1.6rem 1.6rem 0 0; }
 .js .phones img + img { height: min(88%, 41.6vw); }
 /* Une capture continue sous la scène : elle s'efface au lieu d'être tranchée. */
-.js .phones img, .js .screen { -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+.js .phones img, .js .screen { -webkit-mask: var(--fade); mask: var(--fade); }
 
 .js .panel--work > div > p:first-child { font-size: clamp(1.05rem, min(0.85rem + 0.6vw, 3vh), 1.6rem); line-height: 1.42; }
 
@@ -271,7 +273,7 @@ html:not(.js) .details li + li { margin-top: 2rem; }
 .js .panel--chain h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .phases { font-size: calc(var(--display) * 0.84); line-height: 1.5; letter-spacing: -0.02em; }
 .js .panel--chain > .phases, .js .panel--chain > .details { align-self: start; }
-.js .phases li { color: #bdbdbd; transition: color 0.45s; }
+.js .phases li { color: var(--dim); transition: color 0.45s; }
 .js .phases li.is-lit, .js .phases li:hover { color: var(--ink); }
 .phases button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; text-decoration: underline transparent 1px; text-underline-offset: 0.28em; transition: text-decoration-color 0.45s; }
 .js .phases .is-lit button { text-decoration-color: currentColor; }
@@ -384,7 +386,7 @@ html:not(.js) .flow .side { margin-left: 1.6rem; }
 .js .jobs .is-lit button::after { content: '–' / ''; }
 .jobs div { grid-column: 2; }
 /* Tout le parcours reste en vue ; le scroll en ouvre une moitié, puis l'autre. */
-.js .jobs li { color: #bdbdbd; transition: color 0.45s; }
+.js .jobs li { color: var(--dim); transition: color 0.45s; }
 .js .jobs li.is-lit { color: var(--ink); }
 @media (hover: hover) { .js .jobs li:not(.is-lit) { cursor: pointer; } .js .jobs li:hover { color: var(--ink); } }
 .js .jobs div { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.7s var(--ease), opacity 0.3s; }
@@ -397,9 +399,9 @@ html:not(.js) .flow .side { margin-left: 1.6rem; }
 .js .menu[open] { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 1.5rem var(--edge) max(1.75rem, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; background: #000; color: var(--blanc); transition: opacity 0.25s; animation: allume 0.3s; }
 .js .menu.is-leaving { opacity: 0; }
 @keyframes allume { from { opacity: 0; } }
-.menu nav { display: grid; gap: 0.2em; width: 100%; font: 700 min(10.4vw, 6.4vh)/1.15 'Syncopate', 'Arial Black', sans-serif; letter-spacing: -0.055em; text-transform: uppercase; }
-.menu nav a { text-decoration: none; color: #bdbdbd; margin-left: -0.06em; }
-.menu nav small { display: block; font: 400 max(0.95rem, 0.36em) / 1.3 'Hanken Grotesk Variable', Arial, sans-serif; letter-spacing: 0; text-transform: none; color: #bdbdbd; margin: 0.1em 0 0.9em 0.14em; }
+.menu nav { display: grid; gap: 0.2em; width: 100%; font: 700 min(10.4vw, 6.4vh)/1.15 var(--name-font); letter-spacing: -0.055em; text-transform: uppercase; }
+.menu nav a { text-decoration: none; color: var(--dim); margin-left: -0.06em; }
+.menu nav small { display: block; font: 400 max(0.95rem, 0.36em) / 1.3 'Hanken Grotesk Variable', Arial, sans-serif; letter-spacing: 0; text-transform: none; color: var(--dim); margin: 0.1em 0 0.9em 0.14em; }
 .menu nav a::first-letter { color: #fff; }
 .menu nav a[aria-current] { color: #fff; }
 .menu .close { align-self: flex-end; padding: 0.8rem 0; margin-block: -0.8rem; border: 0; background: none; color: inherit; font: 500 var(--small) / 1.5 'Hanken Grotesk Variable', Arial, sans-serif; cursor: pointer; }
@@ -432,7 +434,7 @@ html:not(.js) .flow .side { margin-left: 1.6rem; }
   .js .screen { -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
   .js .screen img { width: 256%; margin: -13.8% 0 0 -55.8%; }
   .phones { gap: 4vw; }
-  .js .panel--shot .phones { justify-content: center; align-items: flex-start; overflow: hidden; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+  .js .panel--shot .phones { justify-content: center; align-items: flex-start; overflow: hidden; -webkit-mask: var(--fade); mask: var(--fade); }
   .js .phones img { -webkit-mask: none; mask: none; }
   .js .phones img, .js .phones img:first-child, .js .phones img + img { height: auto; width: calc(50% - 2vw); max-width: 22rem; border-radius: 1rem 1rem 0 0; }
   .js .works { gap: 1.1rem; }
@@ -540,7 +542,7 @@ html:not(.js) .flow .side { margin-left: 1.6rem; }
 
 /* Téléphone à l'horizontale ou fort zoom : trop bas pour une scène, le site se lit en défilant (voir main.ts). */
 .is-doc .stage { background: var(--noir); }
-.is-doc .stage::before { content: 'ROME'; display: block; padding: 5.4rem var(--edge) 0; font: 700 calc((100vw - 2 * var(--edge)) / 3.72)/0.8 'Syncopate', 'Arial Black', sans-serif; letter-spacing: -0.055em; margin-left: -0.102em; white-space: nowrap; }
+.is-doc .stage::before { content: 'ROME'; display: block; padding: 5.4rem var(--edge) 0; font: 700 calc((100vw - 2 * var(--edge)) / 3.72)/0.8 var(--name-font); letter-spacing: -0.055em; margin-left: -0.102em; white-space: nowrap; }
 .is-doc header { position: fixed; inset: 0 0 auto; z-index: 3; padding-block: 0.8rem; background: var(--noir); }
 .is-doc .panel { max-width: 46rem; margin-inline: 0; scroll-margin-top: 0; }
 .is-doc .panel--hero, .is-doc .panel--end { max-width: none; }
@@ -548,7 +550,7 @@ html:not(.js) .flow .side { margin-left: 1.6rem; }
 .is-doc header i { font-style: normal; }
 .is-doc header nav { gap: 1.2rem; }
 .is-doc header nav b, .is-doc header nav em { display: none; }
-.is-doc header nav span { font: 700 0.8rem/1 'Syncopate', 'Arial Black', sans-serif; letter-spacing: -0.02em; text-transform: uppercase; }
+.is-doc header nav span { font: 700 0.8rem/1 var(--name-font); letter-spacing: -0.02em; text-transform: uppercase; }
 [tabindex='-1']:focus { outline: none; }
 figcaption { display: none; }
 @media (max-aspect-ratio: 9/10) {
@@ -559,7 +561,7 @@ figcaption { display: none; }
 }
 .is-doc .panel--portrait { padding-bottom: 0; max-width: none; }
 .is-doc .panel--portrait img { width: 100%; }
-.is-doc .panel--portrait img { -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+.is-doc .panel--portrait img { -webkit-mask: var(--fade); mask: var(--fade); }
 .is-doc .panel--chain .vue > * { margin: 0; }
 .is-doc .panel--shot h2 { font-size: clamp(2.4rem, 6vw, 3rem); }
 .is-doc :is(.panel--rules, .panel--chain, .panel--scan) h2 { font-size: clamp(1.4rem, 4vw, 2.2rem); }

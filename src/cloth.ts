@@ -50,7 +50,7 @@ float wool(vec2 c, float size){
 /** Rayure craie : de la laine blanche tissée, jamais un trait net. */
 float chalk(vec2 c, float pitch, float size){
   float x = abs(fract(c.x / pitch) - .5) * pitch;
-  return smoothstep(1.9, .5, x + noise(c * vec2(.9, .22)) * .9) * (.35 + .65 * wool(c * vec2(1., 1.) + 3., size));
+  return smoothstep(1.9, .5, x + noise(c * vec2(.9, .22)) * .9) * (.35 + .65 * wool(c + 3., size));
 }
 
 vec2 turn(vec2 c, float a){ return vec2(c.x * cos(a) - c.y * sin(a), c.x * sin(a) + c.y * cos(a)); }
@@ -96,14 +96,13 @@ float suit(vec2 c, float light){
 
   // Devant du veston, dans l'ombre portée du revers.
   float away = max(q.x - outer, 0.);
-  if (q.y < gorge && q.x >= .42) away = min(min(q.x - .42, gorge - q.y), q.x < .6 ? 1. : 1.);
+  if (q.y < gorge && q.x >= .42) away = min(min(q.x - .42, gorge - q.y), 1.);
   float shadow = 1. - .82 * exp(-away * 26.);
   float body = .10 * wool(c, yarn) + .27 * chalk(c, 62., yarn);
   return body * shadow * light;
 }
 
 vec3 fabric(float kind, vec2 px, vec2 q, float h, vec3 n){
-  if (kind > 3.5) return vec3(0.);
   vec2 c = px / uDpr;
   vec3 l = normalize(vec3(uLight, .72));
   float diffuse = clamp(dot(n, l), 0., 1.);
@@ -170,9 +169,9 @@ export class Cloth {
     gl.useProgram(program)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-    gl.enableVertexAttribArray(0)
-    gl.bindAttribLocation(program, 0, 'p')
-    gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0)
+    const corner = gl.getAttribLocation(program, 'p')
+    gl.enableVertexAttribArray(corner)
+    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0)
     for (const name of ['uSize', 'uFrom', 'uTo', 'uWipe', 'uStrips', 'uTime', 'uTravel', 'uCalm', 'uLight', 'uBeam', 'uDpr']) {
       this.at[name] = gl.getUniformLocation(program, name)
     }

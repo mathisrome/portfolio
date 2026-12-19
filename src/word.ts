@@ -1,18 +1,15 @@
 import { CAP, COUNTER, GAPS, LETTERS } from './letters'
-import { type Beam, counterLight, HOLD, INSIDE, shots, wordWipe } from './timeline'
+import { type Beam, counterLight, HOLD, INSIDE, ramp, shots, smoothstep, wordWipe } from './timeline'
 
-export const WHITE = '#f2f2f2'
+const WHITE = '#f2f2f2'
 
 /** Marge gardée sous le nom, en px. */
 const FOOT = 26
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
-const clamp = (x: number) => Math.min(Math.max(x, 0), 1)
+const clamp = (x: number) => ramp(x, 0, 1)
 
 /** Même loi d'ouverture que les bandes de l'étoffe (voir cloth.ts). */
-const opening = (wipe: number, i: number, n: number) => {
-  const x = clamp(wipe * 1.6 - (i / n) * 0.6)
-  return x * x * (3 - 2 * x)
-}
+const opening = (wipe: number, i: number, n: number) => smoothstep(clamp(wipe * 1.6 - (i / n) * 0.6))
 
 /** ROME, à plat : quatre tracés vectoriels redessinés nets à chaque échelle. */
 export class Word {
@@ -42,7 +39,7 @@ export class Word {
     this.canvas.height = Math.round(height * this.ratio)
     const portrait = width / height < 0.9
     const w = LETTERS.map((l) => l.width)
-    let name = 0
+    let name: number
 
     if (portrait) {
       // En hauteur, le nom se plie : RO sur ME.
