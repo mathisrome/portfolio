@@ -158,8 +158,14 @@ export class Cloth {
       antialias: false,
       alpha: false,
       powerPreference: 'high-performance',
+      failIfMajorPerformanceCaveat: true,
     })
     if (!gl) throw new Error('WebGL indisponible')
+    // Sans carte graphique, le processeur calcule chaque image du shader : la page se fige.
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer))
+      throw new Error('WebGL logiciel')
     this.gl = gl
     const program = gl.createProgram()!
     for (const [type, source] of [
