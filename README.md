@@ -17,7 +17,7 @@ Biome met en forme le TS et le CSS et lint le TS ; Stylelint lint le CSS. Les so
 La page ne défile pas : `.stage` est fixe et le scroll fait avancer un temps `t`. Un geste (molette, trackpad, doigt ou clavier) avance d'une seule scène, quelle que soit sa force : `step`, dans `main.ts`, va au point de repos voisin (`rests`, dans `timeline.ts`).
 
 - `src/timeline.ts` : tout le parcours (étoffes, cadrages du nom, textes, étapes des projets).
-- `src/cloth.ts` : le shader des étoffes (veston rayé, satin, popeline, chevron anthracite) et de son faisceau.
+- `src/cloth.ts` : le shader des étoffes (veston rayé, satin, popeline, chevron anthracite) et de son faisceau. Sans carte graphique (WebGL calculé par le processeur, comme dans l'outil de PageSpeed), le shader n'est pas lancé et la page garde un fond uni.
 - `src/word.ts` : ROME, tracés vectoriels, l'ouverture et l'écran de passage affiché à chaque clic du menu.
 - `src/letters.ts` : les tracés, issus de Syncopate Bold (Apache 2.0).
 - `index.html` : tous les textes.

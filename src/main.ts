@@ -71,7 +71,8 @@ let cloth: Cloth | null = null
 try {
   cloth = new Cloth(shade)
 } catch {
-  // Sans WebGL, le fond uni de .stage prend le relais.
+  // Sans WebGL, ou sans carte graphique pour le faire tourner, le fond uni de .stage prend le relais.
+  shade.remove()
 }
 
 root.style.setProperty('--length', String(LENGTH * PACE))
