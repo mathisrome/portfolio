@@ -145,24 +145,10 @@ export class Word {
 
     const ink = this.lit(beam)
     if (intro < 1) {
-      // À l'ouverture, les lettres montent une à une derrière leur ligne de base ; le faisceau vient ensuite les éclairer.
-      for (const [i, path] of this.paths.entries()) {
-        const up = smooth(clamp((intro / 0.4 - i * 0.12) / 0.64))
-        if (up === 0) continue
-        if (up === 1) {
-          this.shape(path, i, x, y, scale, apart, ink)
-          continue
-        }
-        const p = this.place(i, apart)
-        const base = height / 2 + (p.y + LETTERS[i].height / 2 - y) * scale
-        ctx.save()
-        ctx.beginPath()
-        ctx.rect(0, 0, width, base)
-        ctx.clip()
-        ctx.translate(0, (1 - up) * LETTERS[i].height * scale)
-        this.shape(path, i, x, y, scale, apart, ink)
-        ctx.restore()
-      }
+      // À l'ouverture, le nom s'ouvre en bandes, comme l'étoffe ; le faisceau vient l'éclairer.
+      const open = smooth(clamp(intro / 0.35))
+      if (open < 1) this.clipped(open, strips, () => this.letters(x, y, scale, apart, ink))
+      else this.letters(x, y, scale, apart, ink)
       return
     }
 
