@@ -899,9 +899,9 @@ html:not(.js) .details li + li {
     transform 0.8s var(--ease) var(--rise),
     clip-path 0.8s var(--ease) var(--rise);
 }
-/* Les mots de l'étape suivante partent pendant que le rideau de la précédente finit de remonter : pas de vide entre les deux. */
+/* Les mots de l'étape suivante partent dès que le rideau de la précédente est remonté, en même temps que le tracé : pas de vide, pas de chevauchement. */
 .js .details .vue > * {
-  --rise: calc(0.15s + var(--d, 0s));
+  --rise: calc(0.25s + var(--d, 0s));
 }
 /* Le paragraphe conclut : il attend que le schéma ait presque fini. */
 .js .details li > p {
