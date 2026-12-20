@@ -272,8 +272,12 @@ html:not(.js) #passage {
    l'ancien se retire d'abord, le nouveau sort une fois la place libre. */
 .js header nav {
   position: relative;
-  clip-path: inset(-2rem -100vw -100vh -2rem);
+  /* Le bord droit colle au menu, pour que le repli se voie dès le départ ; il s'écarte quand un nom de chapitre sort à côté. */
+  clip-path: inset(-2rem -2rem -100vh -2rem);
   transition: clip-path 0.4s var(--ease);
+}
+.js header nav:has(.is-shown) {
+  clip-path: inset(-2rem -20rem -100vh -2rem);
 }
 /* Entre l'accueil et R O M E, le menu se replie vers la gauche, change de forme, puis se redéplie (voir setHome dans main.ts). */
 .js header nav.is-fading {

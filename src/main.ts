@@ -601,7 +601,8 @@ function setHome(on: boolean, now = false) {
   // Tant que le menu est caché (ouverture, page défilante), il change de forme aussitôt.
   if (now || reduced.matches || !root.classList.contains('is-open')) return apply()
   headerNav.classList.add('is-fading')
-  homeTimer = window.setTimeout(apply, 160)
+  // Un peu plus que le repli (0,16 s) : la transition ne démarre qu'au calcul de style suivant.
+  homeTimer = window.setTimeout(apply, 200)
 }
 
 const pointer = { x: 0, y: 0 }
