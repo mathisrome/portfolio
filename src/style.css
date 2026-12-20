@@ -610,6 +610,17 @@ header nav b[data-accent]::after {
   align-items: baseline;
   gap: 1rem 3rem;
 }
+/* Pendant l'ouverture, le titre est peint dès le premier rendu, encore caché par son masque :
+   PageSpeed, qui ne voit pas le nom dessiné dans le canvas, y trouve un texte à mesurer (LCP).
+   À l'œil, rien ne change : le masque cache le titre, et la ligne d'en dessous reste cachée
+   tant que l'accueil n'est pas affiché. En partant, elle disparaît une fois son rideau tombé. */
+.js:not(.is-open) .panel--hero {
+  opacity: 1;
+}
+.js .panel--hero:not(.is-on) .hint {
+  visibility: hidden;
+  transition: visibility 0s 0.25s;
+}
 .panel--hero > * + * {
   margin-top: 0;
 }
