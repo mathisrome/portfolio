@@ -498,7 +498,8 @@ header nav b[data-accent]::after {
   transition: clip-path 0s 0.3s;
 }
 .js .panel.is-on :is(h1, h2) {
-  clip-path: inset(-0.3em -0.1em -0.3em 0);
+  /* Un titre de projet tient sur une ligne et peut déborder de sa colonne : le tracé va au-delà. */
+  clip-path: inset(-0.3em -60% -0.3em 0);
   transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.1s;
 }
 
@@ -679,6 +680,11 @@ button.link {
 .js .panel:has(:focus-visible),
 .js .works:has(:focus-visible) {
   mask: none;
+}
+/* Sans les bandes, rien ne referme la scène quittée : elle s'efface vite, pour ne pas rester sur la suivante. */
+.js .panel:not(.is-on):has(:focus-visible),
+.js:not(.in-work) .works:has(:focus-visible) {
+  transition: opacity 0.2s linear;
 }
 .js .works {
   left: var(--edge);
@@ -870,6 +876,10 @@ html:not(.js) .details li + li {
 .js .details .vue:not(.vue--talk) > :not(svg) {
   transform: translateY(0.7em);
   clip-path: inset(-0.5em -0.2em calc(100% + 0.5em));
+  /* Le temps que le rideau de l'étape quittée se referme, les mots restent en place. */
+  transition:
+    transform 0s 0.25s,
+    clip-path 0s 0.25s;
 }
 .js .details li.is-lit > p,
 .js .details .is-lit .vue:not(.vue--talk) > :not(svg) {
@@ -954,6 +964,7 @@ html:not(.js, .is-doc) .vue {
 /* Le tracé se découvre de gauche à droite. */
 .vue svg {
   clip-path: inset(-10% 100% -10% 0);
+  transition: clip-path 0s 0.25s;
 }
 .is-lit .vue svg {
   clip-path: inset(-10% -2% -10% 0);
@@ -981,6 +992,7 @@ html:not(.js, .is-doc) .vue {
 /* L'entretien s'écrit réplique par réplique : chaque ligne se trace de gauche à droite avec ses mots. */
 .vue--talk > * {
   clip-path: inset(-0.2em 100% -0.4em 0);
+  transition: clip-path 0s 0.25s;
 }
 .is-lit .vue--talk > * {
   clip-path: inset(-0.2em 0 -0.4em 0);
