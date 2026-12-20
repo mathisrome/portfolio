@@ -1,8 +1,3 @@
-@property --open {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
 /* Avancée du tracé sur chaque ligne d'un titre. */
 @property --l1 {
   syntax: '<percentage>';
@@ -497,34 +492,47 @@ header nav b[data-accent]::after {
   }
 }
 
-/* Un seul geste : les bandes de la rayure s'ouvrent sur le texte. */
+/* Un seul geste : le titre s'écrit, puis chaque bloc monte à sa place, l'un après l'autre.
+   En partant, les blocs s'effacent de bas en haut, comme un rideau qui remonte. */
 .js .panel,
 .js .works {
-  --open: 0;
-  --band: calc(100vw / 24);
-  --cut: calc(var(--band) * var(--open));
   position: absolute;
   padding: 0;
   pointer-events: none;
   opacity: 0;
-  mask: repeating-linear-gradient(90deg, #000 0 var(--cut), transparent var(--cut) var(--band));
-  /* Le masque ouvre le texte en bandes ; il ne doit jamais le rogner. */
-  mask-clip: no-clip;
-  /* En partant, les bandes se referment sur le texte : il n'y a pas de fondu. */
-  transition:
-    --open 0.3s cubic-bezier(0.55, 0, 1, 0.45),
-    opacity 0s 0.3s;
+  transition: opacity 0s 0.3s;
 }
 .js .panel.is-on,
 .js.in-work .works {
-  --open: 1.02;
   pointer-events: auto;
   opacity: 1;
-  transition:
-    opacity 0s,
-    --open 1.1s var(--ease);
+  transition: none;
 }
-/* Le titre s'écrit de gauche à droite, comme les schémas se tracent, pendant que les bandes s'ouvrent.
+.js :is(.panel, .works) > :not(h1, h2) {
+  --i: 0.15s;
+  transform: translateY(0.8em);
+  clip-path: inset(-1em -50vw calc(100% + 1em) -50vw);
+  transition:
+    clip-path 0.25s cubic-bezier(0.55, 0, 1, 0.45),
+    transform 0s 0.3s;
+}
+.js :is(.panel.is-on, .in-work .works) > :not(h1, h2) {
+  transform: none;
+  clip-path: inset(-1em -50vw -1em -50vw);
+  transition:
+    clip-path 0.9s var(--ease) var(--i),
+    transform 0.9s var(--ease) var(--i);
+}
+.js :is(.panel, .works) > :nth-child(3) {
+  --i: 0.25s;
+}
+.js :is(.panel, .works) > :nth-child(4) {
+  --i: 0.35s;
+}
+.js :is(.panel, .works) > :nth-child(n + 5) {
+  --i: 0.45s;
+}
+/* Le titre s'écrit de gauche à droite, comme les schémas se tracent.
    Il s'écrit ligne après ligne : chaque ligne a sa couche de masque, la troisième couvre aussi les suivantes.
    Les limites descendent un peu sous chaque ligne pour que les jambages partent avec leur ligne,
    et les couches se chevauchent d'un pixel pour ne laisser aucune couture. */
@@ -741,16 +749,6 @@ button.link {
 /* Hors des projets, ce menu n'existe pas, même au clavier. */
 .js:not(.in-work) .works {
   visibility: hidden;
-}
-/* Le masque en bandes rognerait le cadre de sélection du clavier. */
-.js .panel:has(:focus-visible),
-.js .works:has(:focus-visible) {
-  mask: none;
-}
-/* Sans les bandes, rien ne referme la scène quittée : elle s'efface vite, pour ne pas rester sur la suivante. */
-.js .panel:not(.is-on):has(:focus-visible),
-.js:not(.in-work) .works:has(:focus-visible) {
-  transition: opacity 0.2s linear;
 }
 .js .works {
   left: var(--edge);
@@ -1546,10 +1544,6 @@ header button,
 }
 
 @media (aspect-ratio <= 9 / 10) {
-  .js .panel,
-  .js .works {
-    --band: calc(100vw / 10);
-  }
   .js .panel--meet,
   .js .panel--left {
     inset: auto var(--edge) max(1.6rem, env(safe-area-inset-bottom));
@@ -2120,10 +2114,6 @@ figcaption {
     animation: none !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
-  }
-  .js .panel,
-  .js .works {
-    mask: none;
   }
 }
 
