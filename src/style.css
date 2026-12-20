@@ -256,13 +256,14 @@ html:not(.js) #passage {
   position: absolute;
   inset: 0 0 auto;
   z-index: 3;
-  opacity: 0;
   color: #fff;
   mix-blend-mode: difference;
-  transition: opacity 0.8s;
+  /* À la fin de l'ouverture, l'en-tête se découvre de gauche à droite, sans fondu. Le bas reste large : les traductions dépassent. */
+  clip-path: inset(-2rem 100% -100vh -2rem);
+  transition: clip-path 1s var(--ease);
 }
 .js.is-open header {
-  opacity: 1;
+  clip-path: inset(-2rem -2rem -100vh -2rem);
 }
 .js.is-plain header {
   mix-blend-mode: normal;
@@ -271,11 +272,13 @@ html:not(.js) #passage {
    l'ancien se retire d'abord, le nouveau sort une fois la place libre. */
 .js header nav {
   position: relative;
-  transition: opacity 0.16s;
+  clip-path: inset(-2rem -100vw -100vh -2rem);
+  transition: clip-path 0.4s var(--ease);
 }
-/* Entre l'accueil et R O M E, le menu s'efface, change de forme, puis revient (voir setHome dans main.ts). */
+/* Entre l'accueil et R O M E, le menu se replie vers la gauche, change de forme, puis se redéplie (voir setHome dans main.ts). */
 .js header nav.is-fading {
-  opacity: 0;
+  clip-path: inset(-2rem 100% -100vh -2rem);
+  transition: clip-path 0.16s cubic-bezier(0.55, 0, 1, 0.45);
 }
 .js header nav a {
   display: flex;

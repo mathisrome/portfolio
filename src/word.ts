@@ -145,10 +145,10 @@ export class Word {
 
     const ink = this.lit(beam)
     if (intro < 1) {
-      // À l'ouverture, le nom émerge du noir ; le faisceau vient l'éclairer.
-      ctx.globalAlpha = smooth(clamp(intro / 0.35))
-      this.letters(x, y, scale, apart, ink)
-      ctx.globalAlpha = 1
+      // À l'ouverture, le nom s'ouvre en bandes, comme l'étoffe et les textes ; le faisceau vient l'éclairer.
+      const open = smooth(clamp(intro / 0.35))
+      if (open < 1) this.clipped(open, strips, () => this.letters(x, y, scale, apart, ink))
+      else this.letters(x, y, scale, apart, ink)
       return
     }
 
@@ -163,18 +163,25 @@ export class Word {
     }
   }
 
-  /** L'écran de passage : du noir, et le nom dedans. `cover` et `name` sont des opacités. */
-  passage(cover: number, name: number, beam: Beam) {
+  /** L'écran de passage, sans fondu : le noir se ferme en bandes (`cover`), le nom s'écrit de gauche à droite
+   * jusqu'à `written`, puis s'efface dans le même sens à partir de `erased`. Les trois vont de 0 à 1. */
+  passage(cover: number, written: number, erased: number, strips: number, beam: Beam) {
     const { ctx, width, height, ratio } = this
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     ctx.clearRect(0, 0, width, height)
-    ctx.globalAlpha = cover
-    ctx.fillStyle = '#000'
-    ctx.fillRect(0, 0, width, height)
-    const [x, y, logh] = this.frames[0]
-    ctx.globalAlpha = cover * name
-    this.letters(x, y, height / Math.exp(logh), 0, this.lit(beam))
-    ctx.globalAlpha = 1
+    if (cover <= 0) return
+    this.clipped(cover, strips, () => {
+      ctx.fillStyle = '#000'
+      ctx.fillRect(0, 0, width, height)
+      const from = smooth(erased) * width
+      const to = smooth(written) * width
+      if (to <= from) return
+      ctx.beginPath()
+      ctx.rect(from, 0, to - from, height)
+      ctx.clip()
+      const [x, y, logh] = this.frames[0]
+      this.letters(x, y, height / Math.exp(logh), 0, this.lit(beam))
+    })
   }
 
   /** L'encre : presque noire, sauf là où passe le faisceau (même lame que dans cloth.ts). */
