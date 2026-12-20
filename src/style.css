@@ -252,7 +252,7 @@ html:not(.js) #passage {
   mix-blend-mode: normal;
 }
 /* R O M E ne bouge jamais sous la souris. Le nom du chapitre glisse à côté :
-   l'ancien se retire vite, le nouveau le remplace aussitôt. */
+   l'ancien se retire d'abord, le nouveau sort une fois la place libre. */
 .js header nav {
   position: relative;
   transition: opacity 0.16s;
@@ -348,12 +348,21 @@ html:not(.js) header nav em {
     font-size: 0.85rem;
     line-height: 1;
   }
+  /* Comme sur ordinateur, la traduction glisse hors de la lettre au lieu d'apparaître en fondu. */
   .js header nav a::after {
-    transition: opacity 0.12s;
+    opacity: 0.75;
+    clip-path: inset(-0.2em 100% -0.2em 0);
+    transform: translateX(-0.6em);
+    transition:
+      clip-path 0.14s cubic-bezier(0.55, 0, 1, 0.45),
+      transform 0.14s cubic-bezier(0.55, 0, 1, 0.45);
   }
   .js header nav a.is-shown::after {
-    opacity: 0.75;
-    transition: opacity 0.2s 0.08s;
+    clip-path: inset(-0.2em -0.2em -0.2em 0);
+    transform: none;
+    transition:
+      clip-path 0.35s var(--ease) 0.14s,
+      transform 0.35s var(--ease) 0.14s;
   }
 }
 header nav b {
@@ -404,8 +413,8 @@ header nav b[data-accent]::after {
   clip-path: inset(-0.2em -0.2em -0.2em 0);
   transform: none;
   transition:
-    clip-path 0.35s var(--ease) 0.06s,
-    transform 0.35s var(--ease) 0.06s;
+    clip-path 0.35s var(--ease) 0.14s,
+    transform 0.35s var(--ease) 0.14s;
 }
 .js header nav:has(.is-shown) b {
   opacity: 0.54;
@@ -500,7 +509,8 @@ header nav b[data-accent]::after {
 .js .panel.is-on :is(h1, h2) {
   /* Un titre de projet tient sur une ligne et peut déborder de sa colonne : le tracé va au-delà. */
   clip-path: inset(-0.3em -60% -0.3em 0);
-  transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.1s;
+  /* Le titre se lit le premier : il part dès l'arrivée, avant le texte qui l'accompagne. */
+  transition: clip-path 0.6s var(--ease);
 }
 
 .js .panel--hero {
@@ -889,11 +899,19 @@ html:not(.js) .details li + li {
     transform 0.8s var(--ease) var(--rise),
     clip-path 0.8s var(--ease) var(--rise);
 }
+/* Les mots de l'étape suivante partent pendant que le rideau de la précédente finit de remonter : pas de vide entre les deux. */
 .js .details .vue > * {
-  --rise: calc(0.35s + var(--d, 0s));
+  --rise: calc(0.15s + var(--d, 0s));
 }
+/* Le paragraphe conclut : il attend que le schéma ait presque fini. */
 .js .details li > p {
-  --rise: 0.7s;
+  --rise: 0.6s;
+}
+.js .details [data-phase='1'] > p {
+  --rise: 1.15s;
+}
+.js .details [data-phase='3'] > p {
+  --rise: 0.85s;
 }
 /* Tant que la scène est cachée, l'étape éclairée attend : elle se joue à l'arrivée, une fois les bandes refermées au départ. */
 .js .panel:not(.is-on) .details li > p,
@@ -996,17 +1014,17 @@ html:not(.js, .is-doc) .vue {
 }
 .is-lit .vue--talk > * {
   clip-path: inset(-0.2em 0 -0.4em 0);
-  transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0.2s);
+  transition: clip-path 0.5s cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0.2s);
 }
 /* La réplique suit son auteur : la ligne continue d'une colonne à l'autre. */
 .is-lit .vue--talk > :nth-child(even) {
-  transition-delay: calc(var(--d, 0.2s) + 0.2s);
+  transition-delay: calc(var(--d, 0.2s) + 0.15s);
 }
 .vue--talk > :nth-child(n + 3) {
-  --d: 0.55s;
+  --d: 0.45s;
 }
 .vue--talk > :nth-child(n + 5) {
-  --d: 0.9s;
+  --d: 0.7s;
 }
 .vue--talk > :nth-child(n + 7) {
   --d: 1.2s;
@@ -1031,6 +1049,16 @@ html:not(.js, .is-doc) .vue {
   top: 70%;
   translate: -50% 0;
   padding-top: 1em;
+}
+/* Chaque étape attend que le tracé l'atteigne. */
+.vue--branch .stop {
+  --d: 0.3s;
+}
+.vue--branch .stop + .stop {
+  --d: 0.4s;
+}
+.vue--branch .stop + .stop + .stop {
+  --d: 0.5s;
 }
 .vue--branch .stop::before {
   content: '';
@@ -1347,17 +1375,11 @@ html:not(.js) .flow .side {
 .js .jobs div {
   display: grid;
   grid-template-rows: 0fr;
-  transform: translateY(-0.5em);
-  transition:
-    grid-template-rows 0.45s cubic-bezier(0.55, 0, 1, 0.45),
-    transform 0.45s cubic-bezier(0.55, 0, 1, 0.45);
+  transition: grid-template-rows 0.3s cubic-bezier(0.55, 0, 1, 0.45);
 }
 .js .jobs .is-lit div {
   grid-template-rows: 1fr;
-  transform: none;
-  transition:
-    grid-template-rows 0.8s var(--ease),
-    transform 0.8s var(--ease);
+  transition: grid-template-rows 0.8s var(--ease);
 }
 .js .jobs p {
   min-height: 0;
