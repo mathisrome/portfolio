@@ -3,6 +3,22 @@
   inherits: false;
   initial-value: 0;
 }
+/* Avancée du tracé sur chaque ligne d'un titre. */
+@property --l1 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@property --l2 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@property --l3 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
 
 :root {
   --noir: #000;
@@ -501,15 +517,48 @@ header nav b[data-accent]::after {
     opacity 0s,
     --open 1.1s var(--ease);
 }
-/* Le titre s'écrit de gauche à droite, comme les schémas se tracent, pendant que les bandes s'ouvrent. */
+/* Le titre s'écrit de gauche à droite, comme les schémas se tracent, pendant que les bandes s'ouvrent.
+   Il s'écrit ligne après ligne : chaque ligne a sa couche de masque, la troisième couvre aussi les suivantes.
+   Les limites descendent un peu sous chaque ligne pour que les jambages partent avec leur ligne,
+   et les couches se chevauchent d'un pixel pour ne laisser aucune couture. */
 .js .panel :is(h1, h2) {
+  --under: 0.12em;
+  mask:
+    linear-gradient(90deg, #000 var(--l1), transparent var(--l1)) 0 -0.3em / 100%
+    calc(1lh + 0.3em + var(--under) + 1px) no-repeat,
+    linear-gradient(90deg, #000 var(--l2), transparent var(--l2)) 0 calc(1lh + var(--under)) / 100%
+    calc(1lh + 1px) no-repeat,
+    linear-gradient(90deg, #000 var(--l3), transparent var(--l3)) 0 calc(2lh + var(--under)) / 100%
+    calc(100% - 2lh + 0.4em) no-repeat;
+  mask-clip: no-clip;
+  transition:
+    --l1 0s 0.3s,
+    --l2 0s 0.3s,
+    --l3 0s 0.3s;
+}
+.js .panel.is-on :is(h1, h2) {
+  --l1: 100%;
+  --l2: 100%;
+  --l3: 100%;
+  /* Le titre se lit le premier : il part dès l'arrivée, avant le texte qui l'accompagne. */
+  transition:
+    --l1 0.6s var(--ease),
+    --l2 0.6s var(--ease) 0.15s,
+    --l3 0.6s var(--ease) 0.3s;
+}
+/* Le cadre du focus clavier n'est pas rogné. */
+.js .panel :is(h1, h2):focus-visible {
+  mask: none;
+}
+/* Un titre de projet tient sur une ligne et peut déborder de sa colonne, là où le masque s'arrête :
+   une découpe, qui va au-delà, le trace. */
+.js .panel--shot h2 {
+  mask: none;
   clip-path: inset(-0.3em 100% -0.3em 0);
   transition: clip-path 0s 0.3s;
 }
-.js .panel.is-on :is(h1, h2) {
-  /* Un titre de projet tient sur une ligne et peut déborder de sa colonne : le tracé va au-delà. */
+.js .panel--shot.is-on h2 {
   clip-path: inset(-0.3em -60% -0.3em 0);
-  /* Le titre se lit le premier : il part dès l'arrivée, avant le texte qui l'accompagne. */
   transition: clip-path 0.6s var(--ease);
 }
 
