@@ -251,8 +251,8 @@ html:not(.js) #passage {
 .js.is-plain header {
   mix-blend-mode: normal;
 }
-/* R O M E ne bouge jamais sous la souris. Le nom du chapitre apparaît à côté en fondu court :
-   l'ancien s'efface vite, le nouveau le remplace aussitôt. */
+/* R O M E ne bouge jamais sous la souris. Le nom du chapitre glisse à côté :
+   l'ancien se retire vite, le nouveau le remplace aussitôt. */
 .js header nav {
   position: relative;
   transition: opacity 0.16s;
@@ -393,12 +393,19 @@ header nav b[data-accent]::after {
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s;
+  /* Le nom du chapitre glisse hors de R O M E, et y rentre en partant. */
+  clip-path: inset(-0.2em 100% -0.2em 0);
+  transform: translateX(-0.6em);
+  transition:
+    clip-path 0.14s cubic-bezier(0.55, 0, 1, 0.45),
+    transform 0.14s cubic-bezier(0.55, 0, 1, 0.45);
 }
 .js header nav .is-shown span {
-  opacity: 1;
-  transition: opacity 0.2s 0.08s;
+  clip-path: inset(-0.2em -0.2em -0.2em 0);
+  transform: none;
+  transition:
+    clip-path 0.35s var(--ease) 0.06s,
+    transform 0.35s var(--ease) 0.06s;
 }
 .js header nav:has(.is-shown) b {
   opacity: 0.54;
@@ -471,9 +478,10 @@ header nav b[data-accent]::after {
   mask: repeating-linear-gradient(90deg, #000 0 var(--cut), transparent var(--cut) var(--band));
   /* Le masque ouvre le texte en bandes ; il ne doit jamais le rogner. */
   mask-clip: no-clip;
+  /* En partant, les bandes se referment sur le texte : il n'y a pas de fondu. */
   transition:
-    opacity 0.22s linear,
-    --open 0s 0.22s;
+    --open 0.3s cubic-bezier(0.55, 0, 1, 0.45),
+    opacity 0s 0.3s;
 }
 .js .panel.is-on,
 .js.in-work .works {
@@ -481,8 +489,17 @@ header nav b[data-accent]::after {
   pointer-events: auto;
   opacity: 1;
   transition:
-    opacity 0.1s linear,
+    opacity 0s,
     --open 1.1s var(--ease);
+}
+/* Le titre s'écrit de gauche à droite, comme les schémas se tracent, pendant que les bandes s'ouvrent. */
+.js .panel :is(h1, h2) {
+  clip-path: inset(-0.3em 100% -0.3em 0);
+  transition: clip-path 0s 0.3s;
+}
+.js .panel.is-on :is(h1, h2) {
+  clip-path: inset(-0.3em -0.1em -0.3em 0);
+  transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.1s;
 }
 
 .js .panel--hero {
@@ -836,12 +853,54 @@ html:not(.js) .details li + li {
 }
 .js .details li {
   grid-area: 1 / 1;
-  opacity: 0;
-  transition: opacity 0.2s;
+  /* L'étape quittée s'efface de bas en haut, comme un rideau qui remonte. */
+  clip-path: inset(-10% -10% 110%);
+  visibility: hidden;
+  transition:
+    clip-path 0.25s cubic-bezier(0.55, 0, 1, 0.45),
+    visibility 0s 0.25s;
 }
 .js .details li.is-lit {
-  opacity: 1;
-  transition: opacity 0.45s 0.15s;
+  clip-path: inset(-10% -10% -10%);
+  visibility: visible;
+  transition: none;
+}
+/* Dans l'étape éclairée, les mots montent à leur place après le tracé du schéma. */
+.js .details li > p,
+.js .details .vue:not(.vue--talk) > :not(svg) {
+  transform: translateY(0.7em);
+  clip-path: inset(-0.5em -0.2em calc(100% + 0.5em));
+}
+.js .details li.is-lit > p,
+.js .details .is-lit .vue:not(.vue--talk) > :not(svg) {
+  transform: none;
+  clip-path: inset(-0.5em -0.2em -0.4em);
+  transition:
+    transform 0.8s var(--ease) var(--rise),
+    clip-path 0.8s var(--ease) var(--rise);
+}
+.js .details .vue > * {
+  --rise: calc(0.35s + var(--d, 0s));
+}
+.js .details li > p {
+  --rise: 0.7s;
+}
+/* Tant que la scène est cachée, l'étape éclairée attend : elle se joue à l'arrivée, une fois les bandes refermées au départ. */
+.js .panel:not(.is-on) .details li > p,
+.js .panel:not(.is-on) .details .vue:not(.vue--talk) > :not(svg) {
+  transform: translateY(0.7em);
+  clip-path: inset(-0.5em -0.2em calc(100% + 0.5em));
+  transition:
+    transform 0s 0.3s,
+    clip-path 0s 0.3s;
+}
+.js .panel:not(.is-on) .vue--talk > * {
+  clip-path: inset(-0.2em 100% -0.4em 0);
+  transition: clip-path 0s 0.3s;
+}
+.js .panel:not(.is-on) .vue svg {
+  clip-path: inset(-10% 100% -10% 0);
+  transition: clip-path 0s 0.3s;
 }
 .details p {
   max-width: 38em;
@@ -919,12 +978,17 @@ html:not(.js, .is-doc) .vue {
 .vue--talk q {
   quotes: '«\00a0' '\00a0»';
 }
+/* L'entretien s'écrit réplique par réplique : chaque ligne se trace de gauche à droite avec ses mots. */
 .vue--talk > * {
-  opacity: 0;
+  clip-path: inset(-0.2em 100% -0.4em 0);
 }
 .is-lit .vue--talk > * {
-  opacity: 1;
-  transition: opacity 0.5s var(--d, 0.2s);
+  clip-path: inset(-0.2em 0 -0.4em 0);
+  transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0.2s);
+}
+/* La réplique suit son auteur : la ligne continue d'une colonne à l'autre. */
+.is-lit .vue--talk > :nth-child(even) {
+  transition-delay: calc(var(--d, 0.2s) + 0.2s);
 }
 .vue--talk > :nth-child(n + 3) {
   --d: 0.55s;
@@ -1267,20 +1331,21 @@ html:not(.js) .flow .side {
     color: var(--ink);
   }
 }
+/* Le texte d'une période se déroule sous son titre, et s'y enroule en partant : le volet suffit, sans fondu. */
 .js .jobs div {
   display: grid;
   grid-template-rows: 0fr;
-  opacity: 0;
+  transform: translateY(-0.5em);
   transition:
-    grid-template-rows 0.7s var(--ease),
-    opacity 0.3s;
+    grid-template-rows 0.45s cubic-bezier(0.55, 0, 1, 0.45),
+    transform 0.45s cubic-bezier(0.55, 0, 1, 0.45);
 }
 .js .jobs .is-lit div {
   grid-template-rows: 1fr;
-  opacity: 1;
+  transform: none;
   transition:
-    grid-template-rows 0.7s var(--ease),
-    opacity 0.6s 0.2s;
+    grid-template-rows 0.8s var(--ease),
+    transform 0.8s var(--ease);
 }
 .js .jobs p {
   min-height: 0;
