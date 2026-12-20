@@ -508,20 +508,44 @@ header nav b[data-accent]::after {
   opacity: 1;
   transition: none;
 }
-.js :is(.panel, .works) > :not(h1, h2) {
+.js :is(.panel:not(.panel--portrait), .works) > :not(h1, h2) {
   --i: 0.15s;
-  transform: translateY(0.8em);
-  clip-path: inset(-1em -50vw calc(100% + 1em) -50vw);
-  transition:
-    clip-path 0.25s cubic-bezier(0.55, 0, 1, 0.45),
-    transform 0s 0.3s;
+  animation: rideau 0.25s cubic-bezier(0.55, 0, 1, 0.45) both;
 }
-.js :is(.panel.is-on, .in-work .works) > :not(h1, h2) {
-  transform: none;
-  clip-path: inset(-1em -50vw -1em -50vw);
-  transition:
-    clip-path 0.9s var(--ease) var(--i),
-    transform 0.9s var(--ease) var(--i);
+.js :is(.panel.is-on:not(.panel--portrait), .in-work .works) > :not(h1, h2) {
+  animation: monte 0.9s var(--ease) var(--i) both;
+}
+/* Une fois posé, plus rien ne découpe le bloc : ce qui dépasse de sa boîte reste visible. */
+@keyframes monte {
+  0% {
+    transform: translateY(0.8em);
+    clip-path: inset(-1em -50vw calc(100% + 1em) -50vw);
+  }
+  99% {
+    transform: none;
+    clip-path: inset(-1em -50vw -1em -50vw);
+  }
+  100% {
+    transform: none;
+    clip-path: none;
+  }
+}
+@keyframes rideau {
+  from {
+    clip-path: inset(-1em -50vw -1em -50vw);
+  }
+  to {
+    clip-path: inset(-1em -50vw calc(100% + 1em) -50vw);
+  }
+}
+/* Le portrait sort de derrière le nom, de bas en haut, sans quitter son rebord. */
+.js .panel--portrait > * {
+  clip-path: inset(100% -1em -1em);
+  transition: clip-path 0.25s cubic-bezier(0.55, 0, 1, 0.45);
+}
+.js .panel--portrait.is-on > * {
+  clip-path: inset(-50vh -1em -1em);
+  transition: clip-path 1.1s var(--ease) 0.1s;
 }
 .js :is(.panel, .works) > :nth-child(3) {
   --i: 0.25s;
@@ -546,10 +570,11 @@ header nav b[data-accent]::after {
     linear-gradient(90deg, #000 var(--l3), transparent var(--l3)) 0 calc(2lh + var(--under)) / 100%
     calc(100% - 2lh + 0.4em) no-repeat;
   mask-clip: no-clip;
+  /* En partant, le titre s'efface à l'envers, de droite à gauche, en même temps que le reste de la scène. */
   transition:
-    --l1 0s 0.3s,
-    --l2 0s 0.3s,
-    --l3 0s 0.3s;
+    --l1 0.25s cubic-bezier(0.55, 0, 1, 0.45),
+    --l2 0.25s cubic-bezier(0.55, 0, 1, 0.45),
+    --l3 0.25s cubic-bezier(0.55, 0, 1, 0.45);
 }
 .js .panel.is-on :is(h1, h2) {
   --l1: 100%;
@@ -570,7 +595,7 @@ header nav b[data-accent]::after {
 .js .panel--shot h2 {
   mask: none;
   clip-path: inset(-0.3em 100% -0.3em 0);
-  transition: clip-path 0s 0.3s;
+  transition: clip-path 0.25s cubic-bezier(0.55, 0, 1, 0.45);
 }
 .js .panel--shot.is-on h2 {
   clip-path: inset(-0.3em -60% -0.3em 0);
