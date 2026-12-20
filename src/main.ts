@@ -311,7 +311,7 @@ function restart() {
 }
 
 /* Au défilement, on voyage de scène en scène. Depuis le menu, ou pour un lien lointain, rembobiner tout le site serait illisible :
-   le noir se ferme en bandes, le nom s'y écrit et s'éclaire, puis les bandes s'ouvrent sur la scène demandée. */
+   un rideau noir tombe, le nom s'y écrit et s'éclaire, puis le rideau remonte sur la scène demandée. */
 const PASSAGE = {
   close: [0, 280],
   jump: 300,
@@ -766,7 +766,6 @@ function tick(now: number) {
       part(...PASSAGE.close) - part(...PASSAGE.leave),
       part(...PASSAGE.write),
       part(...PASSAGE.erase),
-      strips,
       {
         x: (-0.35 + 0.85 * light) * width,
         width: width * (0.25 + 0.5 * light),

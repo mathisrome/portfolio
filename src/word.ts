@@ -145,10 +145,24 @@ export class Word {
 
     const ink = this.lit(beam)
     if (intro < 1) {
-      // À l'ouverture, le nom s'ouvre en bandes, comme l'étoffe et les textes ; le faisceau vient l'éclairer.
-      const open = smooth(clamp(intro / 0.35))
-      if (open < 1) this.clipped(open, strips, () => this.letters(x, y, scale, apart, ink))
-      else this.letters(x, y, scale, apart, ink)
+      // À l'ouverture, les lettres montent une à une derrière leur ligne de base ; le faisceau vient ensuite les éclairer.
+      for (const [i, path] of this.paths.entries()) {
+        const up = smooth(clamp((intro / 0.4 - i * 0.12) / 0.64))
+        if (up === 0) continue
+        if (up === 1) {
+          this.shape(path, i, x, y, scale, apart, ink)
+          continue
+        }
+        const p = this.place(i, apart)
+        const base = height / 2 + (p.y + LETTERS[i].height / 2 - y) * scale
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(0, 0, width, base)
+        ctx.clip()
+        ctx.translate(0, (1 - up) * LETTERS[i].height * scale)
+        this.shape(path, i, x, y, scale, apart, ink)
+        ctx.restore()
+      }
       return
     }
 
@@ -163,25 +177,29 @@ export class Word {
     }
   }
 
-  /** L'écran de passage, sans fondu : le noir se ferme en bandes (`cover`), le nom s'écrit de gauche à droite
-   * jusqu'à `written`, puis s'efface dans le même sens à partir de `erased`. Les trois vont de 0 à 1. */
-  passage(cover: number, written: number, erased: number, strips: number, beam: Beam) {
+  /** L'écran de passage : un rideau noir tombe (`cover`), le nom s'écrit de gauche à droite jusqu'à `written`,
+   * s'efface dans le même sens à partir de `erased`, puis le rideau remonte. Les trois vont de 0 à 1. */
+  passage(cover: number, written: number, erased: number, beam: Beam) {
     const { ctx, width, height, ratio } = this
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     ctx.clearRect(0, 0, width, height)
     if (cover <= 0) return
-    this.clipped(cover, strips, () => {
-      ctx.fillStyle = '#000'
-      ctx.fillRect(0, 0, width, height)
-      const from = smooth(erased) * width
-      const to = smooth(written) * width
-      if (to <= from) return
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, 0, width, smooth(cover) * height)
+    ctx.clip()
+    ctx.fillStyle = '#000'
+    ctx.fillRect(0, 0, width, height)
+    const from = smooth(erased) * width
+    const to = smooth(written) * width
+    if (to > from) {
       ctx.beginPath()
       ctx.rect(from, 0, to - from, height)
       ctx.clip()
       const [x, y, logh] = this.frames[0]
       this.letters(x, y, height / Math.exp(logh), 0, this.lit(beam))
-    })
+    }
+    ctx.restore()
   }
 
   /** L'encre : presque noire, sauf là où passe le faisceau (même lame que dans cloth.ts). */
