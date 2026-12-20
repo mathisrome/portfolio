@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
 
+# Les photos du portrait ne servent pas de vignette dans les résultats de recherche.
+User-agent: Googlebot-Image
+Disallow: /portrait
+
 Sitemap: https://mathisrome.fr/sitemap.xml
