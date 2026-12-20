@@ -311,13 +311,13 @@ function restart() {
 }
 
 /* Au défilement, on voyage de scène en scène. Depuis le menu, ou pour un lien lointain, rembobiner tout le site serait illisible :
-   l'écran passe au noir, le nom s'y éclaire, et la scène demandée apparaît en fondu. */
+   le noir se ferme en bandes, le nom s'y écrit et s'éclaire, puis les bandes s'ouvrent sur la scène demandée. */
 const PASSAGE = {
   close: [0, 280],
   jump: 300,
-  write: [280, 450],
+  write: [280, 620],
   light: [300, 950],
-  fade: [1030, 1230],
+  erase: [1030, 1230],
   leave: [1230, 1650],
 } as const
 let passage: { target: number; clock: number; jumped: boolean } | null = null
@@ -586,7 +586,7 @@ function resize() {
   previous = ''
 }
 
-/* Entre l'accueil et R O M E, le menu s'efface, change de forme sans être vu, puis revient : rien ne glisse ni ne se coupe. */
+/* Entre l'accueil et R O M E, le menu se replie vers la gauche, change de forme sans être vu, puis se redéplie. */
 const headerNav = header.querySelector('nav')!
 let home: boolean | null = null
 let homeTimer = 0
@@ -601,7 +601,8 @@ function setHome(on: boolean, now = false) {
   // Tant que le menu est caché (ouverture, page défilante), il change de forme aussitôt.
   if (now || reduced.matches || !root.classList.contains('is-open')) return apply()
   headerNav.classList.add('is-fading')
-  homeTimer = window.setTimeout(apply, 160)
+  // Un peu plus que le repli (0,16 s) : la transition ne démarre qu'au calcul de style suivant.
+  homeTimer = window.setTimeout(apply, 200)
 }
 
 const pointer = { x: 0, y: 0 }
@@ -763,7 +764,9 @@ function tick(now: number) {
     const light = smoothstep(part(...PASSAGE.light))
     veilWord.passage(
       part(...PASSAGE.close) - part(...PASSAGE.leave),
-      part(...PASSAGE.write) - part(...PASSAGE.fade),
+      part(...PASSAGE.write),
+      part(...PASSAGE.erase),
+      strips,
       {
         x: (-0.35 + 0.85 * light) * width,
         width: width * (0.25 + 0.5 * light),
