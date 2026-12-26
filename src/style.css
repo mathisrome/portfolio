@@ -330,6 +330,10 @@ html:not(.js) header nav em {
   position: relative;
   margin-right: 2.2rem;
   padding-bottom: 2.4rem;
+  margin-bottom: 0;
+}
+/* La marge négative est sur le menu, pas sur ses liens : Safari coupe au bord du menu ce qui en dépasse quand il se redéplie. */
+.is-home header nav {
   margin-bottom: -1.5rem;
 }
 .is-home header nav a:focus-visible {
