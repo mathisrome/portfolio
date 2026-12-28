@@ -700,6 +700,7 @@ html:not(.js) .tab {
 .more {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.6rem 2.2rem;
 }
 .js .panel--end .more {
