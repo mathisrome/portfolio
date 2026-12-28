@@ -27,6 +27,10 @@
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
   --name-font: 'Syncopate', 'Arial Black', sans-serif;
   --dim: #bdbdbd;
+  /* Le jaune citron ne sert que de fond, sous un texte presque noir : jamais de texte, de trait ni de transparence. */
+  --citron: oklch(91% 0.21 118deg);
+  --citron-hover: oklch(93.7% 0.147 118deg);
+  --on-citron: oklch(19.8% 0 0deg);
   --fade: linear-gradient(#000 78%, transparent);
   color-scheme: dark;
 }
@@ -158,6 +162,27 @@ h2 {
   }
 }
 
+/* L'action principale d'une scène : une seule par scène. */
+.link.cta {
+  padding: 0.7rem 1.15rem;
+  border-radius: 0.5rem;
+  background: var(--citron);
+  color: var(--on-citron);
+  font-size: var(--small);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+/* Le cadre du clavier se voit sur la scène, pas sur le bouton. */
+.link.cta:focus-visible {
+  outline-color: var(--ink);
+}
+@media (hover: hover) {
+  .link.cta:hover {
+    background: var(--citron-hover);
+  }
+}
+
 dl {
   font-size: var(--small);
   display: grid;
@@ -237,9 +262,9 @@ html:not(.js) header nav b {
   height: 100%;
 }
 
-/* L'écran de passage couvre la scène et laisse le menu au-dessus. */
+/* L'écran de passage couvre toute la scène, menu compris : le mode de fusion de l'en-tête rendrait ses lettres bleues sur le citron. */
 .js #passage {
-  z-index: 2;
+  z-index: 4;
   pointer-events: none;
 }
 .js #passage[hidden],
@@ -446,6 +471,33 @@ header nav b[data-accent]::after {
 }
 .js header nav:has(.is-shown) .is-shown b {
   opacity: 1;
+}
+
+/* Le chapitre en cours, sur fond citron. Hors de l'en-tête : son mode de fusion changerait le jaune (voir markChapter dans main.ts). */
+.tab {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  height: 1.9rem;
+  border-radius: 0.4rem;
+  background: var(--citron);
+  color: var(--on-citron);
+  font: 700 1rem / 1 var(--name-font);
+  pointer-events: none;
+  translate: 0 -50%;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.16s cubic-bezier(0.55, 0, 1, 0.45);
+}
+.is-open .tab.is-on {
+  clip-path: inset(0);
+  transition:
+    clip-path 0.4s var(--ease),
+    left 0.35s var(--ease),
+    width 0.35s var(--ease);
+}
+html:not(.js) .tab {
+  display: none;
 }
 
 /* Une entaille sépare les chapitres ; au survol, le morceau s'épaissit et dit son nom. */
@@ -699,6 +751,11 @@ button.link {
 .more .link {
   padding-block: 0.7rem;
   margin-block: -0.7rem;
+}
+/* Le fond du bouton prend sa place dans la ligne, et la zone à toucher des liens voisins passe dessous. */
+.more .link.cta {
+  z-index: 1;
+  margin-block: 0;
 }
 .panel--hero h1 {
   font-size: clamp(1rem, 1.35vw, 1.5rem);
@@ -1501,6 +1558,7 @@ html:not(.js) .flow .side {
   justify-content: space-between;
   align-items: flex-start;
   background: #000;
+  clip-path: inset(0);
   color: var(--blanc);
   animation: allume 0.15s;
   transition: opacity 0.15s var(--wait, 0.1s);
@@ -1513,6 +1571,16 @@ html:not(.js) .flow .side {
 .js .menu.is-leaving,
 .js .menu.is-leaving > * {
   opacity: 0;
+}
+/* Le voile gris du navigateur assombrirait le citron derrière le menu qui part. */
+.menu::backdrop {
+  background: none;
+}
+/* Vers l'écran de passage, le fond noir se retire de haut en bas : en fondu sur le citron, il passerait par le vert olive. */
+.js .menu.is-leaving.is-passing {
+  opacity: 1;
+  clip-path: inset(100% 0 0);
+  transition: clip-path 0.15s cubic-bezier(0.55, 0, 1, 0.45) var(--wait);
 }
 /* Menu ouvert, la page dessous ne défile plus d'elle-même ; main.ts ignore aussi les gestes et les touches. */
 .js:has(.menu[open]) {
@@ -1558,7 +1626,20 @@ header button,
   color: #fff;
 }
 .menu nav a[aria-current] {
-  color: #fff;
+  width: fit-content;
+  margin: -0.16em 0 0.11em -0.3em;
+  padding: 0.16em 0.3em 0;
+  border-radius: 0.2em;
+  background: var(--citron);
+  outline-color: var(--blanc);
+}
+.menu nav a[aria-current] small {
+  margin-bottom: 0.6em;
+}
+.menu nav a[aria-current],
+.menu nav a[aria-current] small,
+.menu nav a[aria-current]::first-letter {
+  color: var(--on-citron);
 }
 .menu .close {
   align-self: flex-end;
