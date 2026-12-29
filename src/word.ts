@@ -11,9 +11,6 @@ import {
 } from './timeline'
 
 const WHITE = '#f2f2f2'
-/** Le rideau citron et l'encre posée dessus (--citron et --on-citron dans style.css). */
-const CITRON = 'rgb(214 242 15)'
-const INK = '#161616'
 
 /** Marge gardée sous le nom, en px. */
 const FOOT = 26
@@ -178,9 +175,9 @@ export class Word {
     }
   }
 
-  /** L'écran de passage : un rideau citron tombe (`cover`), le nom s'écrit de gauche à droite jusqu'à `written`,
+  /** L'écran de passage : un rideau noir tombe (`cover`), le nom s'écrit de gauche à droite jusqu'à `written`,
    * s'efface dans le même sens à partir de `erased`, puis le rideau remonte. Les trois vont de 0 à 1. */
-  passage(cover: number, written: number, erased: number) {
+  passage(cover: number, written: number, erased: number, beam: Beam) {
     const { ctx, width, height, ratio } = this
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     ctx.clearRect(0, 0, width, height)
@@ -189,7 +186,7 @@ export class Word {
     ctx.beginPath()
     ctx.rect(0, 0, width, smooth(cover) * height)
     ctx.clip()
-    ctx.fillStyle = CITRON
+    ctx.fillStyle = '#000'
     ctx.fillRect(0, 0, width, height)
     const from = smooth(erased) * width
     const to = smooth(written) * width
@@ -198,7 +195,7 @@ export class Word {
       ctx.rect(from, 0, to - from, height)
       ctx.clip()
       const [x, y, logh] = this.frames[0]
-      this.letters(x, y, height / Math.exp(logh), 0, INK)
+      this.letters(x, y, height / Math.exp(logh), 0, this.lit(beam))
     }
     ctx.restore()
   }
