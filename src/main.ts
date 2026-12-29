@@ -19,6 +19,7 @@ import {
   PHASES,
   ramp,
   rests,
+  smoothstep,
   WORK,
 } from './timeline'
 import { Word } from './word'
@@ -310,11 +311,12 @@ function restart() {
 }
 
 /* Au défilement, on voyage de scène en scène. Depuis le menu, ou pour un lien lointain, rembobiner tout le site serait illisible :
-   un rideau citron tombe, le nom s'y écrit, puis le rideau remonte sur la scène demandée. */
+   un rideau noir tombe, le nom s'y écrit et s'éclaire, puis le rideau remonte sur la scène demandée. */
 const PASSAGE = {
   close: [0, 280],
   jump: 300,
   write: [280, 620],
+  light: [300, 950],
   erase: [1030, 1230],
   leave: [1230, 1650],
 } as const
@@ -362,29 +364,6 @@ function showChapter() {
   for (const a of chapters)
     a.classList.toggle('is-shown', aimed ? a === aimed : a.hasAttribute('aria-current'))
 }
-/* La case citron du chapitre en cours. L'accueil n'en a pas : le menu y est écrit en entier. */
-const tab = document.createElement('span')
-tab.className = 'tab'
-tab.ariaHidden = 'true'
-stage.append(tab)
-/** Ce que la case montre déjà : on ne mesure le menu que s'il a changé, pas à chaque image. */
-let marked = ''
-function markChapter() {
-  if (flat) return
-  const letter = root.classList.contains('is-home')
-    ? null
-    : document.querySelector('[data-chapter][aria-current] b')
-  const key = letter?.textContent ?? ''
-  if (key === marked) return
-  marked = key
-  tab.classList.toggle('is-on', letter !== null)
-  if (!letter) return
-  const box = letter.getBoundingClientRect()
-  tab.textContent = letter.textContent
-  // Depuis l'en-tête, pas la fenêtre : à l'arrivée par un lien, le navigateur décale un instant la scène.
-  const from = header.getBoundingClientRect()
-  tab.style.cssText = `left: ${box.left - from.left - 6}px; top: ${box.top - from.top + box.height / 2}px; width: ${box.width + 12}px`
-}
 /* R O M E est un menu : à la fin de l'ouverture, il annonce une fois ses quatre chapitres. */
 let announcing = 0
 function announce(rank = 0) {
@@ -428,7 +407,6 @@ function closeMenu(after = 0) {
   const wait = Math.max(after, 100)
   menu.style.setProperty('--wait', `${wait}ms`)
   menu.classList.add('is-leaving')
-  menu.classList.toggle('is-passing', after > 0)
   setTimeout(() => menu.close(), reduced.matches ? 0 : wait + 160)
 }
 menu.querySelector('.close')!.addEventListener('click', () => closeMenu())
@@ -606,7 +584,6 @@ function resize() {
   veilWord.resize(width, height, edge)
   cloth?.resize(width, height)
   previous = ''
-  marked = ''
 }
 
 /* Entre l'accueil et R O M E, le menu se replie vers la gauche, change de forme sans être vu, puis se redéplie. */
@@ -620,7 +597,6 @@ function setHome(on: boolean, now = false) {
   const apply = () => {
     root.classList.toggle('is-home', on)
     headerNav.classList.remove('is-fading')
-    markChapter()
   }
   // Tant que le menu est caché (ouverture, page défilante), il change de forme aussitôt.
   if (now || reduced.matches || !root.classList.contains('is-open')) return apply()
@@ -706,7 +682,6 @@ function updateDom(raw: number, t: number, ready: boolean) {
     setAttr(link, 'aria-current', on ? 'true' : null)
   }
   showChapter()
-  markChapter()
 }
 
 // L'ouverture ne se joue que si l'on arrive en haut de page, et cède au premier geste.
@@ -785,10 +760,17 @@ function tick(now: number) {
 
   if (passage) {
     const part = (from: number, to: number) => ramp(passage!.clock, from, to)
+    // Le faisceau traverse le nom, puis toute la lumière s'allume.
+    const light = smoothstep(part(...PASSAGE.light))
     veilWord.passage(
       part(...PASSAGE.close) - part(...PASSAGE.leave),
       part(...PASSAGE.write),
       part(...PASSAGE.erase),
+      {
+        x: (-0.35 + 0.85 * light) * width,
+        width: width * (0.25 + 0.5 * light),
+        force: 1 - Math.max(light - 0.45, 0) / 0.55,
+      },
     )
     if (passage.clock >= PASSAGE.leave[1]) {
       passage = null
@@ -831,11 +813,6 @@ let fontsReady = false
 document.fonts.ready.then(() => {
   fontsReady = true
   root.classList.add('is-ready')
-})
-// Une police arrivée plus tard déplace les lettres du menu.
-document.fonts.addEventListener('loadingdone', () => {
-  marked = ''
-  markChapter()
 })
 resize()
 addEventListener('resize', resize)
