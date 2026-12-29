@@ -145,6 +145,8 @@ void main(){
   float kind = fract(cell) < open ? uTo : uFrom;
 
   vec3 color = fabric(kind, px, q, h, n);
+  // Les étoffes sombres partent du noir du site (--noir), pas du noir pur ; la popeline garde son blanc.
+  if (kind < 1.5 || kind > 2.5) color = mix(vec3(18. / 255.), vec3(1.), color);
   color += (hash(px + .37) - .5) / 255.;
   gl_FragColor = vec4(color, 1.);
 }`
