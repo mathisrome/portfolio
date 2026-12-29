@@ -11,6 +11,8 @@ import {
 } from './timeline'
 
 const WHITE = '#f2f2f2'
+/** Le même noir que --noir. */
+const BLACK = '#121212'
 
 /** Marge gardée sous le nom, en px. */
 const FOOT = 26
@@ -186,7 +188,7 @@ export class Word {
     ctx.beginPath()
     ctx.rect(0, 0, width, smooth(cover) * height)
     ctx.clip()
-    ctx.fillStyle = '#000'
+    ctx.fillStyle = BLACK
     ctx.fillRect(0, 0, width, height)
     const from = smooth(erased) * width
     const to = smooth(written) * width

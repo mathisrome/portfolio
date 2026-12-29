@@ -16,7 +16,7 @@
 }
 
 :root {
-  --noir: #000;
+  --noir: #121212;
   --blanc: #f2f2f2;
   --ink: var(--blanc);
   --soft: #c2c2c2;
@@ -31,7 +31,7 @@
   color-scheme: dark;
 }
 .is-light {
-  --ink: #000;
+  --ink: var(--noir);
   --soft: #474747;
   color-scheme: light;
 }
@@ -1500,7 +1500,7 @@ html:not(.js) .flow .side {
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
-  background: #000;
+  background: var(--noir);
   color: var(--blanc);
   animation: allume 0.15s;
   transition: opacity 0.15s var(--wait, 0.1s);
