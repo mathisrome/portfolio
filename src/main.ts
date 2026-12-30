@@ -47,7 +47,8 @@ document.body.append(gauge)
 const spaced = () => {
   const s = getComputedStyle(gauge.firstElementChild!)
   return (
-    s.lineHeight !== s.fontSize ||
+    // Firefox arrondit les interlignes : on ne compare pas au pixel près.
+    parseFloat(s.lineHeight) > parseFloat(s.fontSize) * 1.05 ||
     [s.letterSpacing, s.wordSpacing, s.marginBottom].some((v) => parseFloat(v) > 0)
   )
 }
@@ -114,6 +115,7 @@ let origin = 0
 let started = 0
 
 function glide(target: number) {
+  expected = null
   const from = time()
   origin = anchor
   started = performance.now()
@@ -316,6 +318,7 @@ const sceneAt = (t: number) => {
 const REWIND = 1100
 let rewind: number | null = null
 function restart() {
+  expected = null
   if (reduced.matches || passage || time() < LENGTH - 0.05) return goTo('accueil', { menu: true })
   rewind = 0
   anchor = 0
@@ -351,6 +354,7 @@ function pass(target: number) {
 }
 
 function goTo(id: string, { immediate = false, menu = false } = {}) {
+  expected = null
   const panel = panels.find((p) => p.id === id)
   if (!panel) return
   const top = scrollFor(panel.stop)
@@ -502,9 +506,10 @@ function arrive() {
   const title =
     expected && document.querySelector<HTMLElement>(`#${expected} :is(h1, h2:not(.unseen), .mail)`)
   expected = null
-  if (!title) return
+  if (!title) return false
   if (!title.matches('a, [tabindex]')) title.tabIndex = -1
   title.focus({ preventScroll: true })
+  return true
 }
 
 document.addEventListener('click', (event) => {
@@ -512,6 +517,9 @@ document.addEventListener('click', (event) => {
   if (!link || flat) return
   event.preventDefault()
   if (link.matches('.skip')) {
+    // La suite se lit dans la scène affichée, pas au début du site.
+    expected = panels.findLast((p) => p.el.classList.contains('is-on'))?.id ?? null
+    if (arrive()) return
     const main = document.querySelector('main')!
     main.tabIndex = -1
     return main.focus({ preventScroll: true })
@@ -556,6 +564,10 @@ addEventListener(
   },
   { passive: true },
 )
+/** Dans la page défilante, un titre atteint par un lien ne passe pas sous l'en-tête, même sur deux lignes. */
+const clearHeader = () => {
+  root.style.scrollPaddingTop = flat ? `max(0px, ${header.offsetHeight}px - 2.5rem)` : ''
+}
 /** Passe de la scène à la page défilante, ou l'inverse, en gardant l'endroit où l'on était. */
 function flatten(on: boolean) {
   if (on === flat) return
@@ -573,6 +585,12 @@ function flatten(on: boolean) {
   if (on) {
     root.classList.remove('is-light', 'in-work')
     setHome(false, true)
+    // Le bouton Menu du téléphone disparaît : les quatre liens reprennent leur rôle.
+    for (const a of chapters) {
+      a.tabIndex = 0
+      a.removeAttribute('aria-hidden')
+    }
+    clearHeader()
     for (const { items } of sequences) for (const { el } of items) el.classList.add('is-lit')
     reading = id ?? 'accueil'
     if (reading !== 'accueil') document.getElementById(reading)!.scrollIntoView()
@@ -596,6 +614,7 @@ function resize() {
   // Au doigt, la barre du navigateur change la hauteur en plein défilement : seule une rotation compte.
   if (innerWidth !== seen || hover.matches) flatten(low.matches || spaced())
   seen = innerWidth
+  clearHeader()
   if (flat) return
   const box = stage.getBoundingClientRect()
   if (box.width === width && box.height === height) return
@@ -847,7 +866,7 @@ document.fonts.ready.then(() => {
 resize()
 addEventListener('resize', resize)
 new ResizeObserver(() => {
-  if (flat === (low.matches || spaced())) return
+  if (flat === (low.matches || spaced())) return clearHeader()
   seen = 0
   resize()
 }).observe(gauge)
