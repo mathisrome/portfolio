@@ -41,4 +41,4 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 
 L'adresse publique du site (`VITE_SITE_URL`) est indiquée dans ce fichier, et dans `.env` pour un build local : LinkedIn et les messageries en ont besoin pour afficher l'image de partage (`public/partage.jpg`).
 
-Sur un écran trop bas pour une scène (téléphone à l'horizontale, fort zoom), le site devient une page qui défile : classe `is-doc`, fonction `flatten` dans `main.ts`.
+Sur un écran trop bas pour une scène (téléphone à l'horizontale, fort zoom), ou quand le visiteur impose ses propres espacements de texte (RGAA 10.12, `spaced` dans `main.ts`), le site devient une page qui défile : classe `is-doc`, fonction `flatten` dans `main.ts`.

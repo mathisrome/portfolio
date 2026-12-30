@@ -38,6 +38,19 @@ const hover = matchMedia('(hover: hover)')
 const low = matchMedia(
   '(max-height: 500px), (max-height: 635px) and (max-aspect-ratio: 9/10), (max-width: 350px) and (max-aspect-ratio: 9/10)',
 )
+/* Un visiteur peut aérer le texte (feuille de style, extension) : il ne tiendrait plus dans une scène fixe. */
+const gauge = document.createElement('div')
+gauge.className = 'gauge'
+gauge.setAttribute('aria-hidden', 'true')
+gauge.innerHTML = '<p>a a</p>'
+document.body.append(gauge)
+const spaced = () => {
+  const s = getComputedStyle(gauge.firstElementChild!)
+  return (
+    s.lineHeight !== s.fontSize ||
+    [s.letterSpacing, s.wordSpacing, s.marginBottom].some((v) => parseFloat(v) > 0)
+  )
+}
 let flat = false
 const placed = (tall: boolean) =>
   PANELS.map((p) => ({ ...p, ...(tall ? p.tall : {}), el: document.getElementById(p.id)! }))
@@ -154,6 +167,7 @@ function remember() {
 }
 
 function step(direction: number) {
+  expected = null
   if (rewind !== null) return false
   if (performance.now() < lockedUntil) {
     // Un geste inverse annule le passage. Le premier instant ne compte pas : un doigt hésite, un trackpad rebondit.
@@ -360,6 +374,7 @@ function goTo(id: string, { immediate = false, menu = false } = {}) {
 // Le menu montre le chapitre survolé ou ciblé au clavier, sinon le chapitre en cours.
 const chapters = [...document.querySelectorAll<HTMLAnchorElement>('[data-chapter]')]
 let aimed: Element | null = null
+let leaving = 0
 function showChapter() {
   for (const a of chapters)
     a.classList.toggle('is-shown', aimed ? a === aimed : a.hasAttribute('aria-current'))
@@ -379,14 +394,19 @@ function quiet() {
   showChapter()
 }
 for (const a of chapters) {
-  a.querySelector('span')!.dataset.hint = a.dataset.hint
+  a.querySelector<HTMLElement>('.name')!.dataset.hint = a.dataset.hint
   const aim = (to: Element | null) => () => {
+    clearTimeout(leaving)
     quiet()
     aimed = to
     showChapter()
   }
   a.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && aim(a)())
-  a.addEventListener('pointerleave', aim(null))
+  // Le temps d'amener la souris sur le nom qui vient de sortir.
+  a.addEventListener('pointerleave', () => {
+    clearTimeout(leaving)
+    leaving = window.setTimeout(aim(null), 300)
+  })
   a.addEventListener('focus', () => a.matches(':focus-visible') && aim(a)())
   a.addEventListener('blur', aim(null))
 }
@@ -453,7 +473,7 @@ CHAPTERS.forEach(([id, from], i) => {
 const copy = document.querySelector<HTMLButtonElement>('.copy')!
 const mail = document.querySelector('.mail')!
 if (navigator.clipboard) copy.hidden = false
-copy.setAttribute('aria-live', 'polite')
+const copied = document.querySelector('#copie')!
 copy.addEventListener('click', async () => {
   const label = copy.textContent
   try {
@@ -464,7 +484,11 @@ copy.addEventListener('click', async () => {
     getSelection()?.selectAllChildren(mail)
     copy.textContent = 'Adresse sélectionnée'
   }
-  setTimeout(() => (copy.textContent = label), 2200)
+  copied.textContent = copy.textContent
+  setTimeout(() => {
+    copy.textContent = label
+    copied.textContent = ''
+  }, 2200)
 })
 
 /* Au clavier, choisir un chapitre amène le focus sur son titre : la touche Tab continue dans la scène, pas dans le menu. */
@@ -475,7 +499,8 @@ for (const title of document.querySelectorAll<HTMLElement>(
 ))
   title.tabIndex = 0
 function arrive() {
-  const title = expected && document.querySelector<HTMLElement>(`#${expected} :is(h1, h2, .mail)`)
+  const title =
+    expected && document.querySelector<HTMLElement>(`#${expected} :is(h1, h2:not(.unseen), .mail)`)
   expected = null
   if (!title) return
   if (!title.matches('a, [tabindex]')) title.tabIndex = -1
@@ -486,10 +511,15 @@ document.addEventListener('click', (event) => {
   const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
   if (!link || flat) return
   event.preventDefault()
+  if (link.matches('.skip')) {
+    const main = document.querySelector('main')!
+    main.tabIndex = -1
+    return main.focus({ preventScroll: true })
+  }
   if (tall && link.dataset.chapter) return openMenu()
   if (link.matches('.again')) restart()
   else goTo(link.hash.slice(1), { menu: link.closest('header, dialog, .marks') !== null })
-  if (passage && event.detail === 0) expected = link.hash.slice(1)
+  if (event.detail === 0) expected = link.hash.slice(1)
   // L'écran de passage se ferme derrière le menu, puis le menu s'efface.
   if (menu.open) closeMenu(passage ? PASSAGE.close[1] : 0)
   if (link.hash !== location.hash) history.pushState(null, '', link.hash)
@@ -564,7 +594,7 @@ let strips = 24
 let previous = ''
 function resize() {
   // Au doigt, la barre du navigateur change la hauteur en plein défilement : seule une rotation compte.
-  if (innerWidth !== seen || hover.matches) flatten(low.matches)
+  if (innerWidth !== seen || hover.matches) flatten(low.matches || spaced())
   seen = innerWidth
   if (flat) return
   const box = stage.getBoundingClientRect()
@@ -775,7 +805,6 @@ function tick(now: number) {
     if (passage.clock >= PASSAGE.leave[1]) {
       passage = null
       veil.hidden = true
-      arrive()
     }
   }
   const key = `${beam.force > 0.01 ? beam.x.toFixed(1) : ''} ${raw.toFixed(4)} ${t.toFixed(4)} ${intro.toFixed(4)}`
@@ -788,6 +817,7 @@ function tick(now: number) {
     portrait.style.setProperty('--y', `${word.ledge.y.toFixed(1)}px`)
     portrait.style.setProperty('--h', `${word.ledge.height.toFixed(1)}px`)
   }
+  if (expected && !passage && !menu.open && Math.abs(time() - anchor) < 0.02) arrive()
 
   // L'étoffe vit en permanence : la lumière suit le pointeur, les plis respirent.
   if (!moved && !pace) return
@@ -816,6 +846,11 @@ document.fonts.ready.then(() => {
 })
 resize()
 addEventListener('resize', resize)
+new ResizeObserver(() => {
+  if (flat === (low.matches || spaced())) return
+  seen = 0
+  resize()
+}).observe(gauge)
 if (!flat) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   if (left) {
