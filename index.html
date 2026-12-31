@@ -41,16 +41,17 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
     <div class="stage">
       <canvas id="etoffe" aria-hidden="true"></canvas>
       <canvas id="nom" aria-hidden="true"></canvas>
 
       <header>
         <nav aria-label="Chapitres">
-          <a href="#rencontre" data-chapter="rencontre" data-hint="Qui je suis" aria-label="Rencontre, qui je suis"><b>R</b><em aria-hidden="true"><u>encontre</u></em><span>Rencontre</span></a>
-          <a href="#ouvrages" data-chapter="ouvrages" data-hint="Mes projets" aria-label="Ouvrages, mes projets"><b>O</b><em aria-hidden="true"><u>uvrages</u></em><span>Ouvrages</span></a>
-          <a href="#metier" data-chapter="metier" data-hint="Mon parcours" aria-label="Métier, mon parcours"><b>M</b><em aria-hidden="true"><u>étier</u></em><span>Métier</span></a>
-          <a href="#ecrire" data-chapter="ecrire" data-hint="Me contacter" aria-label="Écrire, me contacter"><b data-accent>E</b><em aria-hidden="true"><u>crire</u></em><span>Écrire</span></a>
+          <a href="#rencontre" data-chapter="rencontre" data-hint="Qui je suis" aria-label="Rencontre, qui je suis"><span class="letter">R</span><span class="rest" aria-hidden="true"><span>encontre</span></span><span class="name">Rencontre</span></a>
+          <a href="#ouvrages" data-chapter="ouvrages" data-hint="Mes projets" aria-label="Ouvrages, mes projets"><span class="letter">O</span><span class="rest" aria-hidden="true"><span>uvrages</span></span><span class="name">Ouvrages</span></a>
+          <a href="#metier" data-chapter="metier" data-hint="Mon parcours" aria-label="Métier, mon parcours"><span class="letter">M</span><span class="rest" aria-hidden="true"><span>étier</span></span><span class="name">Métier</span></a>
+          <a href="#ecrire" data-chapter="ecrire" data-hint="Me contacter" aria-label="Écrire, me contacter"><span class="letter" data-accent>E</span><span class="rest" aria-hidden="true"><span>crire</span></span><span class="name">Écrire</span></a>
         </nav>
         <div class="out"><a href="https://github.com/mathisrome" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/mathis-rome-727bb4200/" target="_blank" rel="noopener noreferrer">LinkedIn</a><button class="open" type="button" aria-haspopup="dialog">Menu</button></div>
       </header>
@@ -73,15 +74,15 @@
       <!-- La ligne du bas, découpée par chapitre. Le menu mène aux mêmes scènes au clavier. -->
       <div class="marks" aria-hidden="true"></div>
 
-      <main>
+      <main id="contenu">
         <section class="panel panel--hero" id="accueil">
           <h1>Mathis Rome, développeur&nbsp;Symfony</h1>
           <p class="hint">Faites défiler</p>
         </section>
 
-        <figure class="panel panel--portrait" id="portrait">
+        <figure class="panel panel--portrait" id="portrait" role="figure" aria-label="Développeur&nbsp;Symfony et&nbsp;guitariste.">
           <img src="/portrait.webp" srcset="/portrait-640.webp 640w, /portrait-960.webp 960w, /portrait-1280.webp 1280w, /portrait.webp 1630w" sizes="(max-aspect-ratio: 9/10) 142vw, (max-height: 560px) 100vw, 60vw" width="1630" height="977" alt="Mathis Rome jouant de la guitare, en noir et blanc">
-          <figcaption aria-hidden="true">Développeur&nbsp;Symfony et&nbsp;guitariste.</figcaption>
+          <figcaption>Développeur&nbsp;Symfony et&nbsp;guitariste.</figcaption>
         </figure>
 
         <section class="panel panel--meet" id="rencontre">
@@ -145,7 +146,7 @@
           <ol class="details">
             <li data-phase="1">
               <h3>Besoin</h3>
-              <div class="vue vue--talk" aria-hidden="true">
+              <div class="vue vue--talk">
                 <span>Mon père</span><q>Préviens-moi avant les vérifications.</q>
                 <span>Claude</span><q>Combien de jours avant&nbsp;?</q>
                 <span>Mon père</span><q>30 jours.</q>
@@ -164,7 +165,7 @@
             </li>
             <li data-phase="3">
               <h3>Relecture</h3>
-              <div class="vue vue--checks" aria-hidden="true"><span class="check"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>Le code<em>mes conventions</em></span><span class="check"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>La sécurité<em>les droits d’accès</em></span><span class="check"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>L’interface<em>dans un vrai navigateur</em></span><span class="check"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>La demande<em>chaque point est testé</em></span></div>
+              <div class="vue vue--checks" role="list"><span class="check" role="listitem"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>Le code<span class="how">mes conventions</span></span><span class="check" role="listitem"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>La sécurité<span class="how">les droits d’accès</span></span><span class="check" role="listitem"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>L’interface<span class="how">dans un vrai navigateur</span></span><span class="check" role="listitem"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></svg>La demande<span class="how">chaque point est testé</span></span></div>
               <p>Claude contrôle son travail selon mes règles. Si un contrôle échoue, il corrige, puis le relance.</p>
             </li>
             <li data-phase="4">
@@ -233,13 +234,15 @@
           </ol>
         </section>
 
-        <section class="panel panel--end" id="ecrire" aria-label="Contact">
+        <section class="panel panel--end" id="ecrire">
+          <h2 class="unseen">Me contacter</h2>
           <a class="link mail" href="mailto:mathis.rome@icloud.com">mathis.rome@icloud.com</a>
           <div class="more">
             <button class="link copy" type="button" hidden>Copier l’adresse</button>
             <a class="link" href="https://github.com/mathisrome" target="_blank" rel="noopener noreferrer">Voir mon profil GitHub</a>
             <a class="link" href="https://www.linkedin.com/in/mathis-rome-727bb4200/" target="_blank" rel="noopener noreferrer">Voir mon profil LinkedIn</a>
             <a class="link again" href="#accueil">Revenir au début</a>
+            <p class="unseen" id="copie" role="status"></p>
           </div>
         </section>
       </main>
