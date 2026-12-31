@@ -865,11 +865,14 @@ document.fonts.ready.then(() => {
 })
 resize()
 addEventListener('resize', resize)
-new ResizeObserver(() => {
-  if (flat === (low.matches || spaced())) return clearHeader()
-  seen = 0
-  resize()
-}).observe(gauge)
+// À l'image suivante : changer la mise en page pendant l'observation lève une erreur dans Safari.
+new ResizeObserver(() =>
+  requestAnimationFrame(() => {
+    if (flat === (low.matches || spaced())) return clearHeader()
+    seen = 0
+    resize()
+  }),
+).observe(gauge)
 if (!flat) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   if (left) {
