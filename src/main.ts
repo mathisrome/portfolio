@@ -831,6 +831,7 @@ function tick(now: number) {
       veil.hidden = true
     }
   }
+  root.classList.toggle('is-passing', passage !== null)
   const key = `${beam.force > 0.01 ? beam.x.toFixed(1) : ''} ${raw.toFixed(4)} ${t.toFixed(4)} ${intro.toFixed(4)}`
   const moved = key !== previous
   if (moved) {

@@ -279,8 +279,8 @@ html:not(.js) #passage {
   clip-path: inset(-2rem 100% -100vh -2rem);
   transition: clip-path 1s var(--ease);
 }
-/* Sur le sable, la différence avec cette teinte donne exactement --gris-950. */
-.js[data-theme='light'] header {
+/* Sur le sable, la différence avec cette teinte donne exactement --gris-950. Le rideau du passage, lui, est noir. */
+.js[data-theme='light']:not(.is-passing) header {
   color: #b8ae9c;
 }
 .js.is-open header {
@@ -708,6 +708,10 @@ header nav .letter[data-accent]::after {
   transition:
     background-color 0.3s,
     border-color 0.3s;
+}
+/* En quittant la scène, le bouton change de couleur d'un coup, comme son texte. */
+.js .panel:not(.is-on) .button {
+  transition: none;
 }
 .button--main {
   border-color: var(--color-button);
