@@ -26,7 +26,7 @@ export const INSIDE = 4.05
 /** Le nom revient dans les bandes, après les projets. */
 const OUT = [14.35, 15.1] as const
 
-/** Les changements d'étoffe. Axignis s'ouvre dans le blanc du O, Pantry Stock sur l'anthracite ; le calcul et l'IA sont en satin noir, le schéma du scan revient au blanc. */
+/** Les changements d'étoffe. Axignis s'ouvre sur le sable, dans le O, Pantry Stock sur l'anthracite ; le calcul et l'IA sont en satin noir, le schéma du scan revient au sable. */
 const { suit, satin, poplin, charcoal } = CLOTH
 const WIPES: { at: readonly [number, number]; to: number }[] = [
   { at: [0.45, 1.3], to: satin },
@@ -123,9 +123,9 @@ export function shots(portrait: boolean): Shot[] {
     focus: 'word',
     ox: 0,
     oy,
-    h: p ? 5300 : h,
+    h,
     side: !p && h > 2700 ? 'left' : undefined,
-    minW: p ? 4250 : 8700,
+    minW: 8700,
     apart: 0,
   })
   return [
@@ -133,8 +133,8 @@ export function shots(portrait: boolean): Shot[] {
     word(0.4, p ? -0.06 : -0.02),
     // Le nom descend et sert d'appui au portrait.
     // Sur un écran très large, il se limite en hauteur pour laisser la place au texte.
-    word(1.15, p ? 0.095 : 0.3, 3700),
-    word(HOLD[p ? 1 : 0], p ? 0.095 : 0.3, 3700),
+    word(1.15, p ? 0.27 : 0.3, 3700),
+    word(HOLD[p ? 1 : 0], p ? 0.27 : 0.3, 3700),
     ...(p
       ? ([
           { t: 2.1, focus: 0, ox: 0, oy: -0.225, h: 4700, minW: 2150, apart: 1, side: 'left' },
@@ -176,8 +176,8 @@ export function shots(portrait: boolean): Shot[] {
           { t: 18, focus: 2, ox: 0, oy: 0, h: 1700, minW: 0, apart: 2, side: 'right', span: 0.385 },
         ] as Shot[])) as Shot[]),
     // Pour finir, le nom monte et laisse la place à l'adresse.
-    word(19, p ? -0.125 : -0.21),
-    word(LENGTH, p ? -0.125 : -0.21),
+    word(19, p ? -0.2 : -0.21),
+    word(LENGTH, p ? -0.2 : -0.21),
     // « Revenir au début » : le nom redescend à la place qu'il a sur l'accueil.
     word(LENGTH + 1, p ? -0.06 : -0.02),
   ]
@@ -209,13 +209,16 @@ export const PANELS: Panel[] = [
 ]
 
 /** Le parcours de Mathis, du poste actuel à l'école. */
-export const JOBS = [14.9, 16.3]
+const JOBS = [14.9, 16.3]
+/** En hauteur, les périodes s'ouvrent une par une : deux à la fois ne tiendraient pas à 17 px. */
+const JOBS_TALL = [14.9, 15.7, 16.5, 17.3]
+export const jobsAt = (tall: boolean) => (tall ? JOBS_TALL : JOBS)
 /** Les étapes de la chaîne IA d'Axignis, du besoin à la livraison. */
 export const PHASES = [7.75, 8.6, 9.3, 10]
 
 /** Où la scène se pose dans une étape de la chaîne IA, ou dans une période du parcours. */
 export const phaseRest = (i: number) => PHASES[i] + 0.25
-export const jobRest = (i: number) => JOBS[i] + 0.4
+export const jobRest = (i: number, tall: boolean) => jobsAt(tall)[i] + 0.4
 
 /** Les points de repos : quand on lâche la molette, la scène rejoint le suivant. */
 export const rests = (tall: boolean) => [
@@ -226,7 +229,7 @@ export const rests = (tall: boolean) => [
   ...PHASES.map((_, i) => phaseRest(i)),
   11.9,
   13.7,
-  ...JOBS.map((_, i) => jobRest(i)),
+  ...jobsAt(tall).map((_, i) => jobRest(i, tall)),
   LENGTH,
 ]
 

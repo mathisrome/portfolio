@@ -10,10 +10,11 @@ import {
   wordWipe,
 } from './timeline'
 
-/** Les couleurs de tokens.css : --gris-0, --gris-950 et --corail. */
+/** Les couleurs de tokens.css : --gris-0, --gris-950, --corail et --sable. */
 const WHITE = '#f7f5f1'
 const BLACK = '#1e1d1c'
 const CORAL = '#f25c4a'
+const SAND = '#d6cbb8'
 /** L'encre claire, et celle des lettres hors du faisceau (--gris-600). */
 const LIT = [247, 245, 241]
 const UNLIT = [79, 75, 70]
@@ -43,7 +44,7 @@ export class Word {
   private times: number[] = []
   private frames: number[][] = []
   /** Le rebord derrière lequel le portrait s'installe, en pixels. */
-  ledge = { y: 0, height: 0 }
+  ledge = { y: 0, height: 0, right: 0 }
   private width = 1
   private height = 1
   private ratio = 1
@@ -63,37 +64,15 @@ export class Word {
     const portrait = width / height < 0.9
     this.portrait = portrait
     const w = WIDTHS
-    let name: number
-
-    if (portrait) {
-      // En hauteur, le nom se plie : RO sur ME.
-      const top = w[0] + SPACES[0] + w[1]
-      const bottom = w[2] + SPACES[2] + w[3]
-      const line = (CAP + SPACES[0]) / 2
-      name = Math.max(top, bottom)
-      this.base = [
-        { x: -bottom / 2 + w[0] / 2, y: -line },
-        { x: -bottom / 2 + top - w[1] / 2, y: -line },
-        { x: -bottom / 2 + w[2] / 2, y: line },
-        { x: bottom / 2 - w[3] / 2, y: line },
-      ]
-      this.away = [
-        { x: -800, y: -4400 },
-        { x: 3400, y: -4400 },
-        { x: -800, y: 4400 },
-        { x: 3400, y: 4400 },
-      ]
-    } else {
-      const total = w.reduce((a, b) => a + b) + SPACES.reduce((a, b) => a + b)
-      let x = -total / 2
-      name = total
-      this.base = w.map((letter, i) => {
-        const center = x + letter / 2
-        x += letter + (SPACES[i] ?? 0)
-        return { x: center, y: 0 }
-      })
-      this.away = [-1.5, -0.5, 0.5, 1.5].map((n) => ({ x: n * 2700, y: 0 }))
-    }
+    // Le logo tient toujours sur une ligne. En hauteur, ses lettres s'écartent plus loin : le cadre y est plus large qu'elles.
+    const name = w.reduce((a, b) => a + b) + SPACES.reduce((a, b) => a + b)
+    let x = -name / 2
+    this.base = w.map((letter, i) => {
+      const center = x + letter / 2
+      x += letter + (SPACES[i] ?? 0)
+      return { x: center, y: 0 }
+    })
+    this.away = [-1.5, -0.5, 0.5, 1.5].map((n) => ({ x: n * (portrait ? 5400 : 2700), y: 0 }))
 
     const list = shots(portrait)
     this.times = list.map((s) => s.t)
@@ -157,6 +136,7 @@ export class Word {
     this.ledge = {
       y: height / 2 + (this.place(0, rest[3]).y - CAP / 2 - rest[1]) * size,
       height: CAP * size,
+      right: width / 2 - (this.place(3, rest[3]).x + WIDTHS[3] / 2 - rest[0]) * size,
     }
 
     const ink = this.lit(beam)
@@ -186,7 +166,7 @@ export class Word {
     const glow = t < INSIDE ? counterLight(t) : 0
     if (glow > 0) {
       ctx.globalAlpha = glow
-      this.shape(this.counter, 1, x, y, scale, apart, WHITE)
+      this.shape(this.counter, 1, x, y, scale, apart, SAND)
       ctx.globalAlpha = 1
     }
   }
