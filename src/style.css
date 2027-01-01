@@ -215,15 +215,64 @@ header nav {
 header nav a {
   display: block;
 }
-header nav .letter {
-  font: 700 1rem / 1 var(--font-body);
+/* Les lettres du logo, avec ses espaces : 12, 12 et 16 pour une hauteur de 48, partagés entre les liens voisins. */
+.letter svg {
+  display: block;
+  height: var(--cap);
+  overflow: visible;
+  fill: currentcolor;
+}
+.js header nav {
+  --cap: 1.3rem;
 }
 .js header nav a {
-  padding: 0.8rem 0.5rem;
+  padding: 0.8rem calc(var(--cap) / 8);
   margin-block: -0.8rem;
 }
 .js header nav a:first-child {
+  padding-left: 0.5rem;
   margin-left: -0.5rem;
+}
+.js:not(.is-home) header {
+  align-items: center;
+}
+.js:not(.is-home) header nav a:nth-child(3) {
+  padding-right: calc(var(--cap) / 6);
+}
+.js:not(.is-home) header nav a:last-child {
+  padding-inline: calc(var(--cap) / 6) 0.5rem;
+}
+header .bar,
+.letter .accent {
+  display: none;
+}
+.is-home header .accent,
+.menu .accent {
+  display: inline;
+}
+.bar {
+  fill: var(--color-primary);
+}
+.coral {
+  display: none;
+}
+.js .coral {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  /* Le menu se replie vers la gauche : le R, et donc sa barre, partent en dernier. */
+  opacity: 0;
+  transition: opacity 0s 0.14s;
+}
+.js.is-open:not(:has(nav.is-fading)) .coral {
+  opacity: 1;
+  transition: none;
+}
+.coral svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 html:not(.js) header nav {
   gap: 1.2rem;
@@ -316,7 +365,8 @@ html:not(.js) header nav .rest {
 .js header nav .rest {
   display: grid;
   grid-template-columns: 0fr;
-  font: 700 1rem / 1 var(--font-body);
+  /* En 700, le mot paraîtrait plus gras que l'initiale du logo. */
+  font: 600 1rem / 1 var(--font-body);
   letter-spacing: var(--tracking-display);
   text-transform: uppercase;
 }
@@ -352,8 +402,12 @@ html:not(.js) header nav .rest {
   border-bottom: 0 solid transparent;
 }
 /* La zone du lien, et son cadre au clavier, comprennent aussi l'explication. */
+.is-home header nav {
+  --cap: 0.7rem;
+}
 .is-home header nav a {
   position: relative;
+  padding-inline: 0.5rem;
   margin-right: 2.2rem;
   padding-bottom: 2.4rem;
   margin-bottom: 0;
@@ -413,20 +467,8 @@ html:not(.js) header nav .rest {
       transform 0.35s var(--ease) 0.14s;
   }
 }
-header nav .letter {
-  position: relative;
-}
-header nav .letter[data-accent]::after {
-  content: 'É';
-  position: absolute;
-  left: 0;
-  top: 0;
-  opacity: 0;
-}
-.is-home header nav .letter[data-accent]::after {
-  opacity: 1;
-}
 .js.is-home header nav a .letter {
+  margin-right: 0.1rem;
   opacity: 1;
 }
 .is-home header nav a {
@@ -1636,7 +1678,6 @@ header button,
 .menu nav a {
   text-decoration: none;
   color: var(--color-text-muted);
-  margin-left: -0.06em;
 }
 .menu nav small {
   display: block;
@@ -1644,9 +1685,12 @@ header button,
   letter-spacing: 0;
   text-transform: none;
   color: var(--color-text-muted);
-  margin: 0.1em 0 0.9em 0.14em;
+  margin: 0.1em 0 0.9em;
 }
-.menu nav a::first-letter {
+.menu .letter {
+  --cap: 0.7em;
+  display: inline-block;
+  margin-right: 0.09em;
   color: var(--color-text);
 }
 .menu nav a[aria-current] {

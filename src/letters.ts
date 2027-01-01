@@ -37,5 +37,8 @@ export const LETTERS = [
 /** La barre du R, seule touche de corail du logo. */
 export const BAR = 'M8 23H34A3 3 0 0 1 34 29H8Z'
 
+/** L'accent d'« Écrire » dans le menu, posé au-dessus du E sans toucher à son tracé. */
+export const ACCENT = 'M214 1L222 -11H235L224 1Z'
+
 /** Les espaces du logo : R-O, O-M, M-E. */
 export const GAPS = [12, 12, 16]

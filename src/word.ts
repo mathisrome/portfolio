@@ -5,6 +5,7 @@ import {
   HOLD,
   INSIDE,
   ramp,
+  ringTurn,
   shots,
   smoothstep,
   whiteWipe,
@@ -161,20 +162,8 @@ export class Word {
     }
 
     const open = t < INSIDE ? counterOpen(t) : 0
-    if (open > 0) {
-      // Dessiné sous le O et un peu plus large que son vide (15 unités) : aucun filet noir entre les deux.
-      const o = this.place(1, apart)
-      ctx.beginPath()
-      ctx.arc(
-        width / 2 + (o.x - x) * scale,
-        height / 2 + (o.y - y) * scale,
-        open * 16 * UNIT * scale,
-        0,
-        Math.PI * 2,
-      )
-      ctx.fillStyle = SAND
-      ctx.fill()
-    }
+    // Dessiné sous le O et un peu plus large que son vide (15 unités) : aucun filet noir entre les deux.
+    if (open > 0) this.disc(open * 16, x, y, scale, apart)
 
     const white = whiteWipe(t)
     if (reveal < 1) this.clipped(reveal, strips, () => this.letters(x, y, scale, apart, BLACK))
@@ -185,6 +174,14 @@ export class Word {
         this.letters(x, y, scale, apart, ink)
       })
     } else this.letters(x, y, scale, apart, ink)
+
+    const turn = t < INSIDE ? ringTurn(t) : 0
+    if (turn > 0) {
+      // Un disque au rayon extérieur du O (24 unités), pas l'anneau seul : sa jonction avec le vide se verrait.
+      ctx.globalAlpha = turn
+      this.disc(24, x, y, scale, apart)
+      ctx.globalAlpha = 1
+    }
   }
 
   /** L'écran de passage : un rideau noir tombe (`cover`), le nom s'écrit de gauche à droite jusqu'à `written`,
@@ -231,6 +228,22 @@ export class Word {
       g.addColorStop(i / 16, `rgb(${tone.join(' ')})`)
     }
     return g
+  }
+
+  /** Un disque de sable au centre du O, de rayon donné dans l'unité du logo. */
+  private disc(radius: number, x: number, y: number, scale: number, apart: number) {
+    const { ctx, width, height } = this
+    const o = this.place(1, apart)
+    ctx.beginPath()
+    ctx.arc(
+      width / 2 + (o.x - x) * scale,
+      height / 2 + (o.y - y) * scale,
+      radius * UNIT * scale,
+      0,
+      Math.PI * 2,
+    )
+    ctx.fillStyle = SAND
+    ctx.fill()
   }
 
   private shape(
