@@ -44,7 +44,7 @@ export class Word {
   private times: number[] = []
   private frames: number[][] = []
   /** Le rebord derrière lequel le portrait s'installe, en pixels. */
-  ledge = { y: 0, height: 0 }
+  ledge = { y: 0, height: 0, right: 0 }
   private width = 1
   private height = 1
   private ratio = 1
@@ -136,6 +136,7 @@ export class Word {
     this.ledge = {
       y: height / 2 + (this.place(0, rest[3]).y - CAP / 2 - rest[1]) * size,
       height: CAP * size,
+      right: width / 2 - (this.place(3, rest[3]).x + WIDTHS[3] / 2 - rest[0]) * size,
     }
 
     const ink = this.lit(beam)

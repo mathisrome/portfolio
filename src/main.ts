@@ -702,11 +702,12 @@ function updateDom(raw: number, t: number, ready: boolean) {
     if (isJobs && current !== jobsRank) {
       jobsRank = current
       closed.clear()
-      if (only !== null)
+      // En route vers la période cliquée, celles que l'on croise restent fermées.
+      if (only !== null && anchor === jobRest(jobRank(only) - 1, tall))
         jobs.forEach((_, i) => {
           if (i !== only) closed.add(i)
         })
-      only = null
+      else only = null
     }
     for (const [i, { el, rank: fixed, toggle, step }] of items.entries()) {
       const rank = isJobs ? jobRank(i) : fixed
@@ -836,6 +837,7 @@ function tick(now: number) {
     meet.style.setProperty('--y', `${word.ledge.y.toFixed(1)}px`)
     portrait.style.setProperty('--y', `${word.ledge.y.toFixed(1)}px`)
     portrait.style.setProperty('--h', `${word.ledge.height.toFixed(1)}px`)
+    portrait.style.setProperty('--r', `${word.ledge.right.toFixed(1)}px`)
   }
   if (expected && !passage && !menu.open && Math.abs(time() - anchor) < 0.02) arrive()
 

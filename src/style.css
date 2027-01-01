@@ -402,6 +402,9 @@ html:not(.js) header nav .rest {
       clip-path 0.14s cubic-bezier(0.55, 0, 1, 0.45),
       transform 0.14s cubic-bezier(0.55, 0, 1, 0.45);
   }
+  .js[data-theme='light'] header nav a::after {
+    opacity: 0.9;
+  }
   .js header nav a.is-shown::after {
     clip-path: inset(-0.2em -0.2em -0.2em 0);
     transform: none;
@@ -723,6 +726,10 @@ header nav .letter[data-accent]::after {
 [hidden] {
   display: none;
 }
+/* Sa zone à toucher ne déborde pas sur le bouton voisin. */
+.more .link::after {
+  inset: 0;
+}
 .js .panel--end .mail {
   justify-self: start;
   grid-column: 1 / -1; /* L'adresse fait 10,5 fois son corps : elle occupe toute la largeur. */
@@ -793,7 +800,7 @@ header nav .letter[data-accent]::after {
   /* Opaque jusqu'au haut des lettres, le portrait s'efface juste derrière : rien ne traîne entre elles. */
   --sunk: calc(var(--h, 20vh) * 0.2);
   --foot: calc(var(--y, 60vh) + var(--sunk));
-  --right: var(--edge);
+  --right: var(--r, var(--edge)); /* Le bord droit du nom, même sur un écran très large. */
   --wide: min(60vw, (var(--foot) - 7rem) * 1.61);
 }
 .js .panel--portrait::before {
