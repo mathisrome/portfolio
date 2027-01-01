@@ -88,6 +88,23 @@ root.style.setProperty('--length', String(LENGTH * PACE))
 
 /* Un geste = une scène, quelle que soit sa force. Rien d'autre ne fait défiler la page. */
 let anchor = 0
+/** Le trajet en cours, en temps de scène. La page n'est défilée qu'à l'arrivée : le faire à chaque image coûte cher à Safari. */
+let flight: {
+  from: number
+  to: number
+  at: number
+  start: number
+  duration: number
+  easing: (x: number) => number
+} | null = null
+function travel(to: number, seconds: number, easing = easeOut) {
+  const from = time()
+  flight = { from, to, at: from, start: performance.now(), duration: seconds * 1000, easing }
+}
+function jump(to: number) {
+  flight = null
+  lenis.scrollTo(scrollFor(to), { immediate: true })
+}
 const easeOut = (x: number) => 1 - (1 - x) ** 3
 /** Pose ou retire un attribut. (toggleAttribute écrirait aria-current="", qu'ARIA lit comme faux.) */
 const setAttr = (el: Element, name: string, value: string | null) =>
@@ -124,11 +141,11 @@ function glide(target: number) {
   if (reduced.matches) {
     // Mouvement réduit : toujours un geste par scène, mais sans trajet.
     lockedUntil = performance.now() + 400
-    lenis.scrollTo(scrollFor(target), { immediate: true })
+    jump(target)
     return
   }
   crossing = slow ? lockedUntil : 0
-  lenis.scrollTo(scrollFor(target), { duration, easing: slow ?? easeOut })
+  travel(target, duration, slow ?? easeOut)
 }
 
 /** La traversée du O se savoure : la caméra ralentit au moment d'entrer dans la lettre. */
@@ -157,9 +174,12 @@ function through(from: number, to: number) {
   }
 }
 
+/** La scène où l'on est, ou celle où l'on va. */
+const destination = () => panels.findLast((p) => p.stop <= anchor + 0.01)
+
 /** L'adresse suit la scène : le bouton Précédent et un lien copié ramènent là où l'on était. */
 function remember() {
-  const id = panels.findLast((p) => p.stop <= anchor + 0.01)?.id ?? 'accueil'
+  const id = destination()?.id ?? 'accueil'
   history.replaceState(null, '', id === 'accueil' ? location.pathname + location.search : `#${id}`)
 }
 
@@ -181,7 +201,7 @@ function step(direction: number) {
       crossing = 0
       lockedUntil = performance.now() + 900
       readyAt = performance.now() + 700
-      lenis.scrollTo(scrollFor(anchor), { duration: 1, easing: easeOut })
+      travel(anchor, 1)
       remember()
       return true
     }
@@ -192,12 +212,12 @@ function step(direction: number) {
       lockedUntil = performance.now() + rest * 1200
       // Un geste de plus vaut pour la suite, une fois le projet principal posé un instant.
       readyAt = performance.now() + rest * 1000 + 700
-      lenis.scrollTo(scrollFor(anchor), { duration: rest, easing: easeOut })
+      travel(anchor, rest)
     } else if (!passage && !reduced.matches) waiting = direction
     return false
   }
   // La recherche du navigateur, ou un lecteur d'écran, a pu déplacer la page : on repart de ce qui est affiché.
-  if (lenis.isScrolling !== 'smooth' && Math.abs(time() - anchor) > 0.3) anchor = time()
+  if (!flight && Math.abs(time() - anchor) > 0.3) anchor = time()
   const points = rests(tall)
   const next =
     direction > 0
@@ -298,7 +318,7 @@ const lenis = new Lenis({ virtualScroll: onScroll })
 root.classList.add('is-stepped')
 
 const range = () => root.scrollHeight - innerHeight
-const time = () => (range() > 0 ? (scrollY / range()) * LENGTH : 0)
+const time = () => flight?.at ?? (range() > 0 ? (scrollY / range()) * LENGTH : 0)
 /** La position de défilement qui affiche l'instant t : l'inverse de time(). */
 const scrollFor = (t: number) => (t / LENGTH) * range()
 
@@ -342,7 +362,7 @@ function pass(target: number) {
     passage.jumped = false
     return
   }
-  lenis.scrollTo(scrollY, { immediate: true })
+  jump(time())
   origin = target
   passage = { target, clock: 0, jumped: false }
   veil.hidden = false
@@ -352,7 +372,6 @@ function goTo(id: string, { immediate = false, menu = false } = {}) {
   expected = null
   const panel = panels.find((p) => p.id === id)
   if (!panel) return
-  const top = scrollFor(panel.stop)
   anchor = panel.stop
   if (!immediate && !reduced.matches) {
     // Déjà sur place : rien à charger.
@@ -360,13 +379,10 @@ function goTo(id: string, { immediate = false, menu = false } = {}) {
     if (menu || passage || Math.abs(sceneAt(time()) - sceneAt(panel.stop)) > 1)
       return pass(panel.stop)
     if (through(time(), panel.stop)) return glide(panel.stop)
-    const distance = Math.abs(top - scrollY) / innerHeight
-    lenis.scrollTo(top, {
-      duration: Math.min(1.4 + distance * 0.16, 3.4),
-      easing: (x) => 1 - (1 - x) ** 4,
-    })
+    const distance = Math.abs(panel.stop - time()) * PACE
+    travel(panel.stop, Math.min(1.4 + distance * 0.16, 3.4), (x) => 1 - (1 - x) ** 4)
   } else {
-    lenis.scrollTo(top, { immediate: true })
+    jump(panel.stop)
   }
 }
 
@@ -578,12 +594,16 @@ const clearHeader = () => {
 /** Passe de la scène à la page défilante, ou l'inverse, en gardant l'endroit où l'on était. */
 function flatten(on: boolean) {
   if (on === flat) return
-  const id = flat ? reading : panels.findLast((p) => p.el.classList.contains('is-on'))?.id
+  // En plein trajet, aucune scène n'est affichée : on garde celle où il mène.
+  const id = flat
+    ? reading
+    : (panels.findLast((p) => p.el.classList.contains('is-on')) ?? destination())?.id
   flat = on
   if (menu.open) menu.close()
   for (const button of jobs) button.disabled = on
   quiet()
   passage = null
+  flight = null
   veil.hidden = true
   root.classList.toggle('js', !on)
   root.classList.toggle('is-stepped', !on)
@@ -792,6 +812,11 @@ function tick(now: number) {
   lenis.raf(now)
   const delta = last ? Math.min(now - last, 50) : 0
   last = now
+  if (flight) {
+    const x = ramp(now, flight.start, flight.start + flight.duration)
+    flight.at = flight.from + (flight.to - flight.from) * flight.easing(x)
+    if (x === 1) jump(flight.to)
+  }
   if (reduced.matches) intro = 1
   else if (fontsReady && intro < 1) {
     intro = Math.min(intro + (delta * hurry) / INTRO, 1)
@@ -802,7 +827,7 @@ function tick(now: number) {
     passage.clock += delta
     if (!passage.jumped && passage.clock >= PASSAGE.jump) {
       passage.jumped = true
-      lenis.scrollTo(scrollFor(passage.target), { immediate: true })
+      jump(passage.target)
     }
   }
 
@@ -817,7 +842,7 @@ function tick(now: number) {
     rewind = Math.min(rewind + delta / REWIND, 1)
     if (rewind === 1) {
       rewind = null
-      lenis.scrollTo(0, { immediate: true })
+      jump(0)
     }
   }
   const raw = time()
@@ -910,7 +935,7 @@ if (!flat) {
   if (left) {
     // D'un format d'écran à l'autre, les arrêts diffèrent un peu : on prend le plus proche.
     anchor = nearest(rests(tall), left)
-    lenis.scrollTo(scrollFor(anchor), { immediate: true })
+    jump(anchor)
   } else if (location.hash) goTo(location.hash.slice(1), { immediate: true })
 }
 requestAnimationFrame(tick)

@@ -16,18 +16,36 @@ const vec3 PAPER = vec3(247., 245., 241.) / 255.;
 const vec3 SAND = vec3(214., 203., 184.) / 255.; // --sable
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float noise(vec2 p){
-  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+/** Le bruit (x) et sa pente (yz). */
+vec3 slope(vec2 p){
+  vec2 i = floor(p), f = fract(p), u = f * f * (3. - 2. * f), d = 6. * f * (1. - f);
+  float a = hash(i), b = hash(i + vec2(1, 0)), c = hash(i + vec2(0, 1)), e = hash(i + vec2(1, 1));
+  float k = a - b - c + e;
+  return vec3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, d * (vec2(b - a, c - a) + k * u.yx));
 }
+float noise(vec2 p){ return slope(p).x; }
 
-float folds(vec2 q){
-  q.x += .22 * noise(q * vec2(1.3, .9) + 3.1 + uTravel * .25);
-  float a = q.x * 4.2 + q.y * 1.5 + 1.9 * noise(q * vec2(1.1, .55) + 8. + uTime * .015);
-  float b = q.x * 9.5 + q.y * 2.4 + 2.6 * noise(q * vec2(1.9, .8) + 21.);
-  float big = pow(.5 + .5 * sin(a), 1.7);
-  float small = pow(.5 + .5 * sin(b), 2.4) * smoothstep(.25, .8, noise(q * 1.4 + 5.));
-  return big * .3 + small * .085;
+/** Les plis : hauteur (x) et pente (yz), en un seul calcul. */
+vec3 folds(vec2 q){
+  vec3 w = slope(q * vec2(1.3, .9) + 3.1 + uTravel * .25);
+  q.x += .22 * w.x;
+  vec2 dx = vec2(1. + .286 * w.y, .198 * w.z);
+  vec3 n = slope(q * vec2(1.1, .55) + 8. + uTime * .015);
+  float a = q.x * 4.2 + q.y * 1.5 + 1.9 * n.x;
+  vec2 da = (4.2 + 2.09 * n.y) * dx + vec2(0., 1.5 + 1.045 * n.z);
+  n = slope(q * vec2(1.9, .8) + 21.);
+  float b = q.x * 9.5 + q.y * 2.4 + 2.6 * n.x;
+  vec2 db = (9.5 + 4.94 * n.y) * dx + vec2(0., 2.4 + 2.08 * n.z);
+  n = slope(q * 1.4 + 5.);
+  float m = clamp((n.x - .25) / .55, 0., 1.);
+  vec2 dm = 6. * m * (1. - m) / .55 * 1.4 * (n.y * dx + vec2(0., n.z));
+  m = m * m * (3. - 2. * m);
+  float s = .5 + .5 * sin(a), r = .5 + .5 * sin(b);
+  float ps = pow(s, .7), pr = pow(r, 1.4);
+  return vec3(
+    s * ps * .3 + r * pr * m * .085,
+    .255 * ps * cos(a) * da + .085 * (1.2 * pr * cos(b) * m * db + r * pr * dm)
+  );
 }
 
 /** Le faisceau : une lame de lumière oblique. uBeam = centre, demi-largeur, force (en px CSS). */
@@ -54,6 +72,7 @@ float wool(vec2 c, float size){
 /** Rayure craie : de la laine blanche tissée, jamais un trait net. */
 float chalk(vec2 c, float pitch, float size){
   float x = abs(fract(c.x / pitch) - .5) * pitch;
+  if (x > 1.9) return 0.; // Entre deux rayures, rien à tisser.
   return smoothstep(1.9, .5, x + noise(c * vec2(.9, .22)) * .9) * (.35 + .65 * wool(c + 3., size));
 }
 
@@ -138,9 +157,9 @@ vec3 fabric(float kind, vec2 px, vec2 q, float h, vec3 n){
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   vec2 q = px / max(min(uSize.x, uSize.y), uSize.x * .62);
-  const float e = .004;
-  float h = folds(q);
-  vec3 n = normalize(vec3(h - folds(q + vec2(e, 0.)), h - folds(q + vec2(0., e)), e * 1.35));
+  vec3 fold = folds(q);
+  float h = fold.x;
+  vec3 n = normalize(vec3(-fold.yz, 1.35));
 
   // Les bandes s'ouvrent l'une après l'autre, comme une rayure qui s'élargit.
   float cell = px.x / uSize.x * uStrips;
