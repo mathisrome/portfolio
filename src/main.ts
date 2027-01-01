@@ -1,6 +1,7 @@
 import Lenis from 'lenis'
 import '@fontsource-variable/hanken-grotesk/index.css'
 import { Cloth } from './cloth'
+import { ACCENT, BAR, LETTERS } from './letters'
 import {
   beamAt,
   CHAPTERS,
@@ -369,6 +370,16 @@ function goTo(id: string, { immediate = false, menu = false } = {}) {
   }
 }
 
+// Les initiales du menu reprennent le dessin du logo. Le nom des liens est dans leur `aria-label`.
+const glyph = (i: number, inside: string) =>
+  `<svg viewBox="${LETTERS[i].x} 8 ${LETTERS[i].width} 48" aria-hidden="true">${inside}</svg>`
+const coral = `<path class="bar" d="${BAR}"/>`
+for (const nav of document.querySelectorAll('header nav, .menu nav'))
+  nav.querySelectorAll('.letter').forEach((letter, i) => {
+    const extra = i === 3 ? `<path class="accent" d="${ACCENT}"/>` : i === 0 ? coral : ''
+    letter.innerHTML = glyph(i, `<path d="${LETTERS[i].path}"/>${extra}`)
+  })
+
 // Le menu montre le chapitre survolé ou ciblé au clavier, sinon le chapitre en cours.
 const chapters = [...document.querySelectorAll<HTMLAnchorElement>('[data-chapter]')]
 let aimed: Element | null = null
@@ -603,6 +614,15 @@ function flatten(on: boolean) {
 }
 
 const header = document.querySelector('header')!
+/* L'en-tête est en `difference` : le corail y changerait de teinte. La barre du R est donc posée à part, juste au-dessus. */
+const bar = document.createElement('div')
+bar.className = 'coral'
+bar.innerHTML = glyph(0, coral)
+header.after(bar)
+function placeBar() {
+  const r = header.querySelector('.letter svg')!.getBoundingClientRect()
+  bar.style.cssText = `left: ${r.left}px; top: ${r.top}px; width: ${r.width}px; height: ${r.height}px`
+}
 let width = 0
 let height = 0
 let strips = 24
@@ -628,6 +648,7 @@ function resize() {
   const edge = parseFloat(getComputedStyle(header).paddingLeft)
   word.resize(width, height, edge)
   veilWord.resize(width, height, edge)
+  placeBar()
   cloth?.resize(width, height)
   previous = ''
 }
@@ -643,6 +664,7 @@ function setHome(on: boolean, now = false) {
   const apply = () => {
     root.classList.toggle('is-home', on)
     headerNav.classList.remove('is-fading')
+    placeBar()
   }
   // Tant que le menu est caché (ouverture, page défilante), il change de forme aussitôt.
   if (now || reduced.matches || !root.classList.contains('is-open')) return apply()
@@ -868,6 +890,7 @@ function tick(now: number) {
 let fontsReady = false
 document.fonts.ready.then(() => {
   fontsReady = true
+  placeBar()
   root.classList.add('is-ready')
 })
 resize()
