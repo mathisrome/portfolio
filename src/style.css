@@ -261,11 +261,13 @@ header .bar,
   position: absolute;
   z-index: 3;
   pointer-events: none;
+  /* Le menu se replie vers la gauche : le R, et donc sa barre, partent en dernier. */
   opacity: 0;
+  transition: opacity 0s 0.14s;
 }
 .js.is-open:not(:has(nav.is-fading)) .coral {
   opacity: 1;
-  transition: opacity 0.2s;
+  transition: none;
 }
 .coral svg {
   display: block;
@@ -363,7 +365,8 @@ html:not(.js) header nav .rest {
 .js header nav .rest {
   display: grid;
   grid-template-columns: 0fr;
-  font: 700 1rem / 1 var(--font-body);
+  /* En 700, le mot paraîtrait plus gras que l'initiale du logo. */
+  font: 600 1rem / 1 var(--font-body);
   letter-spacing: var(--tracking-display);
   text-transform: uppercase;
 }
