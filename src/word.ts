@@ -1,4 +1,4 @@
-import { CAP, COUNTER, GAPS, LETTERS } from './letters'
+import { BAR, CAP, COUNTER, GAPS, LETTERS, ORIGIN, UNIT } from './letters'
 import {
   type Beam,
   counterLight,
@@ -10,12 +10,21 @@ import {
   wordWipe,
 } from './timeline'
 
-const WHITE = '#f2f2f2'
-/** Le même noir que --noir. */
-const BLACK = '#121212'
+/** Les couleurs de tokens.css : --gris-0, --gris-950 et --corail. */
+const WHITE = '#f7f5f1'
+const BLACK = '#1e1d1c'
+const CORAL = '#f25c4a'
+/** L'encre claire, et celle des lettres hors du faisceau (--gris-600). */
+const LIT = [247, 245, 241]
+const UNLIT = [79, 75, 70]
 
-/** Marge gardée sous le nom, en px. */
+/** Largeurs et espaces des lettres, dans l'unité des cadrages. */
+const WIDTHS = LETTERS.map((l) => l.width * UNIT)
+const SPACES = GAPS.map((gap) => gap * UNIT)
+
+/** Marges gardées sous le nom, et au-dessus pour l'en-tête, en px. */
 const FOOT = 26
+const HEAD = 72
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
 const clamp = (x: number) => ramp(x, 0, 1)
 
@@ -27,6 +36,7 @@ const opening = (wipe: number, i: number, n: number) =>
 export class Word {
   private ctx: CanvasRenderingContext2D
   private paths = LETTERS.map((l) => new Path2D(l.path))
+  private bar = new Path2D(BAR)
   private counter = new Path2D(COUNTER)
   private base: { x: number; y: number }[] = []
   private away: { x: number; y: number }[] = []
@@ -52,14 +62,14 @@ export class Word {
     this.canvas.height = Math.round(height * this.ratio)
     const portrait = width / height < 0.9
     this.portrait = portrait
-    const w = LETTERS.map((l) => l.width)
+    const w = WIDTHS
     let name: number
 
     if (portrait) {
       // En hauteur, le nom se plie : RO sur ME.
-      const top = w[0] + GAPS[0] + w[1]
-      const bottom = w[2] + GAPS[2] + w[3]
-      const line = CAP / 2 + 130
+      const top = w[0] + SPACES[0] + w[1]
+      const bottom = w[2] + SPACES[2] + w[3]
+      const line = (CAP + SPACES[0]) / 2
       name = Math.max(top, bottom)
       this.base = [
         { x: -bottom / 2 + w[0] / 2, y: -line },
@@ -74,12 +84,12 @@ export class Word {
         { x: 3400, y: 4400 },
       ]
     } else {
-      const total = w.reduce((a, b) => a + b) + GAPS.reduce((a, b) => a + b)
+      const total = w.reduce((a, b) => a + b) + SPACES.reduce((a, b) => a + b)
       let x = -total / 2
       name = total
       this.base = w.map((letter, i) => {
         const center = x + letter / 2
-        x += letter + (GAPS[i] ?? 0)
+        x += letter + (SPACES[i] ?? 0)
         return { x: center, y: 0 }
       })
       this.away = [-1.5, -0.5, 0.5, 1.5].map((n) => ({ x: n * 2700, y: 0 }))
@@ -103,7 +113,11 @@ export class Word {
       }
       let y = c.y - s.oy * h
       // Sur un écran bas et large, le nom remonte : il garde une marge au-dessus de la ligne de progression.
-      if (!portrait && s.focus === 'word') y = Math.max(y, CAP / 2 - h / 2 + (FOOT * h) / height)
+      // Dans une fenêtre très large, il reste sous l'en-tête.
+      if (!portrait && s.focus === 'word') {
+        y = Math.max(y, CAP / 2 - h / 2 + (FOOT * h) / height)
+        y = Math.min(y, h / 2 - CAP / 2 - (HEAD * h) / height)
+      }
       return [c.x - (s.ox * h * width) / height, y, Math.log(h), s.apart]
     })
   }
@@ -155,10 +169,10 @@ export class Word {
           this.shape(path, i, x, y, scale, apart, ink)
           continue
         }
-        const left = width / 2 + (this.place(i, apart).x - LETTERS[i].width / 2 - x) * scale
+        const left = width / 2 + (this.place(i, apart).x - WIDTHS[i] / 2 - x) * scale
         ctx.save()
         ctx.beginPath()
-        ctx.rect(left - 2, 0, drawn * (LETTERS[i].width * scale + 4), height)
+        ctx.rect(left - 2, 0, drawn * (WIDTHS[i] * scale + 4), height)
         ctx.clip()
         this.shape(path, i, x, y, scale, apart, ink)
         ctx.restore()
@@ -216,8 +230,9 @@ export class Word {
     )
     for (let i = 0; i <= 16; i++) {
       const d = (i / 8 - 1) * 2.2
-      const tone = Math.round(242 - (242 - (64 + 178 * Math.exp(-d * d))) * beam.force)
-      g.addColorStop(i / 16, `rgb(${tone} ${tone} ${tone})`)
+      const shade = (1 - Math.exp(-d * d)) * beam.force
+      const tone = LIT.map((lit, n) => Math.round(lit - (lit - UNLIT[n]) * shade))
+      g.addColorStop(i / 16, `rgb(${tone.join(' ')})`)
     }
     return g
   }
@@ -233,25 +248,33 @@ export class Word {
   ) {
     const { ctx, width, height } = this
     const p = this.place(i, apart)
+    const { x: left, width: wide } = LETTERS[i]
+    const size = scale * UNIT
+    const matrix = new DOMMatrix([
+      size,
+      0,
+      0,
+      size,
+      width / 2 + (p.x - x) * scale - (left + wide / 2) * size,
+      height / 2 + (p.y - y) * scale - ORIGIN * size,
+    ])
     const placed = new Path2D()
-    placed.addPath(
-      path,
-      new DOMMatrix([
-        scale,
-        0,
-        0,
-        scale,
-        width / 2 + (p.x - LETTERS[i].width / 2 - x) * scale,
-        height / 2 + (p.y - LETTERS[i].height / 2 - y) * scale,
-      ]),
-    )
-    ctx.fillStyle = color
-    ctx.fill(placed)
+    placed.addPath(path, matrix)
     if (typeof color !== 'string') {
       // Un liseré, comme l'arête d'une broderie : le nom se devine même hors du faisceau.
       ctx.lineWidth = 1
-      ctx.strokeStyle = 'rgb(255 255 255 / 0.2)'
+      ctx.strokeStyle = 'rgb(247 245 241 / 0.2)'
       ctx.stroke(placed)
+    }
+    // Après le liseré : les deux tracés du R se recouvrent, l'encre cache leur jonction.
+    ctx.fillStyle = color
+    ctx.fill(placed)
+    if (i === 0) {
+      // La barre garde son corail, même hors du faisceau.
+      const bar = new Path2D()
+      bar.addPath(this.bar, matrix)
+      ctx.fillStyle = CORAL
+      ctx.fill(bar)
     }
   }
 

@@ -19,7 +19,9 @@ La page ne défile pas : `.stage` est fixe et le scroll fait avancer un temps `t
 - `src/timeline.ts` : tout le parcours (étoffes, cadrages du nom, textes, étapes des projets).
 - `src/cloth.ts` : le shader des étoffes (veston rayé, satin, popeline, chevron anthracite) et de son faisceau. Sans carte graphique (WebGL calculé par le processeur, comme dans l'outil de PageSpeed), le shader n'est pas lancé et la page garde un fond uni.
 - `src/word.ts` : ROME, tracés vectoriels, l'ouverture et l'écran de passage affiché à chaque clic du menu.
-- `src/letters.ts` : les tracés, issus de Syncopate Bold (Apache 2.0).
+- `src/letters.ts` : les tracés du logo ROME, recopiés tels quels.
+- `src/tokens.css`, `src/logo-inverse.svg` et `public/favicon.svg` : copiés de `mathisrome/brand-identity`, qui fait foi. `public/apple-touch-icon.png`, `public/vignette.jpg` et `public/partage.jpg` en sont tirés.
+- Le thème clair de ces tokens (`data-theme="light"`) est posé par `main.ts` sur les scènes claires.
 - `index.html` : tous les textes.
 
 ## À compléter

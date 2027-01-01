@@ -4,12 +4,15 @@ const VERTEX = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'
 
 /**
  * L'étoffe : un champ de plis, éclairé de côté, sur lequel on tisse
- * un veston rayé, du satin, de la popeline ou un chevron anthracite. Uniquement des gris neutres.
+ * un veston rayé, du satin, de la popeline ou un chevron anthracite. Uniquement les gris de la marque, légèrement chauds.
  */
 const FRAGMENT = /* glsl */ `
 precision highp float;
 uniform vec2 uSize; uniform float uFrom, uTo, uWipe, uStrips, uTime, uTravel, uCalm;
 uniform vec2 uLight; uniform vec3 uBeam; uniform float uDpr;
+// --gris-950 et --gris-0, les deux extrêmes de tokens.css.
+const vec3 INK = vec3(30., 29., 28.) / 255.;
+const vec3 PAPER = vec3(247., 245., 241.) / 255.;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -108,15 +111,15 @@ vec3 fabric(float kind, vec2 px, vec2 q, float h, vec3 n){
   float diffuse = clamp(dot(n, l), 0., 1.);
   float gloss = max(dot(n, normalize(l + vec3(0., 0., 1.))), 0.);
 
-  // Satin noir.
+  // Satin noir. Les reflets restent assez bas pour un contraste de 7:1 sous le texte gris.
   if (kind > .5 && kind < 1.5) {
-    float sheen = pow(gloss, 22.) * .15 + pow(gloss, 120.) * .07;
+    float sheen = pow(gloss, 22.) * .058 + pow(gloss, 120.) * .024;
     return vec3((.006 + diffuse * .018 + sheen) * beam(c));
   }
   // Popeline blanche : le seul moment blanc.
   if (kind > 1.5 && kind < 2.5) {
-    float shade = mix(1., .86 + .17 * diffuse / .8, uCalm);
-    return vec3(min(.949 * shade, .97) + (hash(floor(px)) - .5) * .008);
+    float shade = mix(1., .9 + .13 * diffuse / .8, uCalm);
+    return PAPER * min(shade, 1.) + (hash(floor(px)) - .5) * .008;
   }
   // Anthracite en gros plan, derrière les projets.
   if (kind > 2.5) {
@@ -145,8 +148,8 @@ void main(){
   float kind = fract(cell) < open ? uTo : uFrom;
 
   vec3 color = fabric(kind, px, q, h, n);
-  // Les étoffes sombres partent du noir du site (--noir), pas du noir pur ; la popeline garde son blanc.
-  if (kind < 1.5 || kind > 2.5) color = mix(vec3(18. / 255.), vec3(1.), color);
+  // Les étoffes sombres vont du gris le plus foncé au plus clair ; la popeline a déjà sa couleur.
+  if (kind < 1.5 || kind > 2.5) color = mix(INK, PAPER, color);
   color += (hash(px + .37) - .5) / 255.;
   gl_FragColor = vec4(color, 1.);
 }`

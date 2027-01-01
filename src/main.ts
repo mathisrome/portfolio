@@ -1,5 +1,4 @@
 import Lenis from 'lenis'
-import '@fontsource/syncopate/700.css'
 import '@fontsource-variable/hanken-grotesk/index.css'
 import { Cloth } from './cloth'
 import {
@@ -583,7 +582,8 @@ function flatten(on: boolean) {
   root.classList.toggle('is-doc', on)
   if ('scrollRestoration' in history) history.scrollRestoration = on ? 'auto' : 'manual'
   if (on) {
-    root.classList.remove('is-light', 'in-work')
+    delete root.dataset.theme
+    root.classList.remove('in-work')
     setHome(false, true)
     // Le bouton Menu du téléphone disparaît : les quatre liens reprennent leur rôle.
     for (const a of chapters) {
@@ -691,7 +691,8 @@ function updateDom(raw: number, t: number, ready: boolean) {
   }
   root.classList.toggle('is-open', intro > 0.86)
   root.style.setProperty('--progress', (raw / LENGTH).toFixed(4))
-  root.classList.toggle('is-light', isLight(t))
+  if (isLight(t)) root.dataset.theme = 'light'
+  else delete root.dataset.theme
   // Sur l'accueil, le menu s'écrit en entier ; en le quittant, il redevient R O M E.
   setHome(!tall && t < 0.5)
   // Hors du passage dans le O, le fond est uni : les deux liens de droite gardent le même blanc.
