@@ -25,17 +25,19 @@ export const HOLD = [2.02, 1.55] as const
 export const INSIDE = 4.05
 /** Le nom revient dans les bandes, après les projets. */
 const OUT = [14.35, 15.1] as const
+/** Le retour au veston : le nom, noir sur le sable, redevient blanc dans les mêmes bandes. */
+const HOME = [18.1, 19] as const
 
-/** Les changements d'étoffe. Axignis s'ouvre sur le sable, dans le O, et y reste pour le calcul ; l'IA est en satin noir, Pantry Stock sur l'anthracite, le schéma du scan revient au sable. */
+/** Les changements d'étoffe. Axignis s'ouvre sur le sable, dans le O, et y reste pour le calcul ; l'IA est en satin noir. Pantry Stock revient au sable, son scan est sur l'anthracite, puis le parcours de Métier est sur le sable. */
 const { suit, satin, poplin, charcoal } = CLOTH
 const WIPES: { at: readonly [number, number]; to: number }[] = [
   { at: [0.45, 1.3], to: satin },
   { at: [INSIDE, INSIDE], to: poplin },
   { at: [7.2, 7.85], to: satin },
-  { at: [10.6, 11.3], to: charcoal },
-  { at: [12.6, 13.35], to: poplin },
-  { at: OUT, to: satin },
-  { at: [18.1, 19], to: suit },
+  { at: [10.6, 11.3], to: poplin },
+  { at: [12.6, 13.35], to: charcoal },
+  { at: OUT, to: poplin },
+  { at: HOME, to: suit },
 ]
 
 export function clothAt(t: number): ClothState {
@@ -58,8 +60,11 @@ export const WORK = [3.78, 14.3] as const
 
 export const wordWipe = (t: number) => (t < INSIDE ? 1 : ramp(t, ...OUT))
 /** Le sable s'ouvre en disque dans le O, à bord net : en fondu sur le noir, il virerait au gris. */
+/** Part du nom redevenue blanche, entre le sable de Métier et le veston de la fin. */
+export const whiteWipe = (t: number) => (t < INSIDE ? 1 : ramp(t, ...HOME))
 export const counterOpen = (t: number) => smoothstep(ramp(t, 2.7, 3.3))
-export const isLight = (t: number) => (t >= WORK[0] && t < 7.5) || (t > 12.95 && t < 14.7)
+export const isLight = (t: number) =>
+  (t >= WORK[0] && t < 7.5) || (t > 10.95 && t < 12.95) || (t > 14.7 && t < 18.55)
 
 /* ---------- La lumière ---------- */
 

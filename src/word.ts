@@ -1,5 +1,15 @@
 import { BAR, CAP, GAPS, LETTERS, ORIGIN, UNIT } from './letters'
-import { type Beam, counterOpen, HOLD, INSIDE, ramp, shots, smoothstep, wordWipe } from './timeline'
+import {
+  type Beam,
+  counterOpen,
+  HOLD,
+  INSIDE,
+  ramp,
+  shots,
+  smoothstep,
+  whiteWipe,
+  wordWipe,
+} from './timeline'
 
 /** Les couleurs de tokens.css : --gris-0, --gris-950, --corail et --sable. */
 const WHITE = '#f7f5f1'
@@ -166,8 +176,15 @@ export class Word {
       ctx.fill()
     }
 
-    if (reveal < 1) this.clipped(reveal, strips, () => this.letters(x, y, scale, apart, ink))
-    else this.letters(x, y, scale, apart, ink)
+    const white = whiteWipe(t)
+    if (reveal < 1) this.clipped(reveal, strips, () => this.letters(x, y, scale, apart, BLACK))
+    else if (white < 1) {
+      this.letters(x, y, scale, apart, BLACK)
+      this.clipped(white, strips, () => {
+        ctx.clearRect(0, 0, width, height)
+        this.letters(x, y, scale, apart, ink)
+      })
+    } else this.letters(x, y, scale, apart, ink)
   }
 
   /** L'écran de passage : un rideau noir tombe (`cover`), le nom s'écrit de gauche à droite jusqu'à `written`,
