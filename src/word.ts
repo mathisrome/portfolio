@@ -50,6 +50,7 @@ export class Word {
   private height = 1
   private ratio = 1
   private portrait = false
+  private blank = false
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!
@@ -59,6 +60,7 @@ export class Word {
   resize(width: number, height: number, edge: number) {
     this.width = width
     this.height = height
+    this.blank = false
     this.ratio = Math.min(devicePixelRatio, 2)
     this.canvas.width = Math.round(width * this.ratio)
     this.canvas.height = Math.round(height * this.ratio)
@@ -122,11 +124,13 @@ export class Word {
   /** `intro` : 0 noir, 1 en place. */
   render(t: number, intro: number, strips: number, beam: Beam) {
     const { ctx, width, height, ratio } = this
+    const reveal = wordWipe(t)
+    // Pendant les projets, le nom est absent : rien à effacer de nouveau à chaque image.
+    if (reveal === 0 && this.blank) return
+    this.blank = reveal === 0
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     ctx.clearRect(0, 0, width, height)
-
-    const reveal = wordWipe(t)
-    if (reveal === 0) return
+    if (this.blank) return
     const [x, y, logh, apart] = this.frame(t)
     const scale = height / Math.exp(logh)
 
@@ -259,6 +263,8 @@ export class Word {
     const p = this.place(i, apart)
     const { x: left, width: wide } = LETTERS[i]
     const size = scale * UNIT
+    // Une lettre hors champ ne se voit pas : inutile de la tracer, surtout agrandie.
+    if (Math.abs(p.x - x) * scale > width / 2 + (wide * size) / 2 + 2) return
     const matrix = new DOMMatrix([
       size,
       0,
