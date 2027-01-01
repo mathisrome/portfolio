@@ -819,6 +819,7 @@ button.link {
   position: relative;
   color: var(--color-text-muted);
   padding-block: 0.3rem;
+  white-space: nowrap;
   border-bottom: 1px solid transparent;
 }
 .works a::after {
@@ -1416,8 +1417,11 @@ html:not(.js) .flow .side {
   column-gap: 1.2rem;
   transition: color 0.45s;
 }
+/* Les postes sont des entrées de liste à déplier, pas des titres de scène : ils restent en minuscules. */
 .jobs h3 {
   font-size: 1em;
+  letter-spacing: normal;
+  text-transform: none;
 }
 @media (width <= 1100px) and (aspect-ratio >= 9 / 10) {
   .jobs {
@@ -1850,6 +1854,9 @@ header button,
 
 /* Tablette : une colonne de plus tient dans le cadre. */
 @media (aspect-ratio <= 9 / 10) and (width >= 600px) {
+  .js :is(.panel--chain, .panel--rules, .panel--scan) h2 {
+    font-size: 5.2vw;
+  }
   .js .screen img {
     width: 172.6%;
     margin: -9.3% 0 0 -37.6%;
@@ -1945,9 +1952,9 @@ header button,
   }
 }
 
-/* Sur 380 px de large et plus, le texte courant reste à 17 px. Le parcours ouvre deux périodes à la fois :
+/* À partir de 380 × 660 px, le texte courant reste à 17 px. Le parcours ouvre deux périodes à la fois :
    à cette taille, il ne tiendrait pas dans la scène. */
-@media (aspect-ratio <= 9 / 10) and (height <= 880px) and (380px <= width <= 599px) {
+@media (aspect-ratio <= 9 / 10) and (660px <= height <= 880px) and (380px <= width <= 599px) {
   .jobs {
     gap: 0.4rem;
     font-size: 0.87rem;
@@ -1965,7 +1972,8 @@ header button,
     font-size: 6.2vw;
   }
 }
-@media (aspect-ratio <= 9 / 10) and (height <= 930px) and (width <= 379px) {
+@media (aspect-ratio <= 9 / 10) and (height <= 930px) and (width <= 379px),
+  (aspect-ratio <= 9 / 10) and (height <= 659px) {
   :root {
     --text: 0.96rem;
   }

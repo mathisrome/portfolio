@@ -22,8 +22,9 @@ const UNLIT = [79, 75, 70]
 const WIDTHS = LETTERS.map((l) => l.width * UNIT)
 const SPACES = GAPS.map((gap) => gap * UNIT)
 
-/** Marge gardée sous le nom, en px. */
+/** Marges gardées sous le nom, et au-dessus pour l'en-tête, en px. */
 const FOOT = 26
+const HEAD = 72
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
 const clamp = (x: number) => ramp(x, 0, 1)
 
@@ -112,7 +113,11 @@ export class Word {
       }
       let y = c.y - s.oy * h
       // Sur un écran bas et large, le nom remonte : il garde une marge au-dessus de la ligne de progression.
-      if (!portrait && s.focus === 'word') y = Math.max(y, CAP / 2 - h / 2 + (FOOT * h) / height)
+      // Dans une fenêtre très large, il reste sous l'en-tête.
+      if (!portrait && s.focus === 'word') {
+        y = Math.max(y, CAP / 2 - h / 2 + (FOOT * h) / height)
+        y = Math.min(y, h / 2 - CAP / 2 - (HEAD * h) / height)
+      }
       return [c.x - (s.ox * h * width) / height, y, Math.log(h), s.apart]
     })
   }
