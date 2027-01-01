@@ -279,8 +279,8 @@ html:not(.js) #passage {
   clip-path: inset(-2rem 100% -100vh -2rem);
   transition: clip-path 1s var(--ease);
 }
-/* Sur le sable, la différence avec cette teinte donne exactement --gris-950. */
-.js[data-theme='light'] header {
+/* Sur le sable, la différence avec cette teinte donne exactement --gris-950. Le rideau du passage, lui, est noir. */
+.js[data-theme='light']:not(.is-passing) header {
   color: #b8ae9c;
 }
 .js.is-open header {
@@ -709,6 +709,10 @@ header nav .letter[data-accent]::after {
     background-color 0.3s,
     border-color 0.3s;
 }
+/* En quittant la scène, le bouton change de couleur d'un coup, comme son texte. */
+.js .panel:not(.is-on) .button {
+  transition: none;
+}
 .button--main {
   border-color: var(--color-button);
   background: var(--color-button);
@@ -1027,6 +1031,10 @@ html:not(.js) .details li + li {
 }
 .js .phases li {
   color: var(--color-text-muted);
+}
+/* Seulement dans la scène affichée : quand le fond passe du noir au sable, le texte change d'un coup avec lui. */
+.js .is-on .phases li,
+.js .is-on .jobs li {
   transition: color 0.45s;
 }
 .js .phases li.is-lit,
@@ -1485,7 +1493,6 @@ html:not(.js) .flow .side {
   display: grid;
   grid-template-columns: 7.5em 1fr;
   column-gap: 1.2rem;
-  transition: color 0.45s;
 }
 /* Les postes sont des entrées de liste à déplier, pas des titres de scène : ils restent en minuscules. */
 .jobs h3 {
@@ -1541,7 +1548,6 @@ html:not(.js) .flow .side {
 /* Tout le parcours reste en vue ; le scroll en ouvre une moitié, puis l'autre. */
 .js .jobs li {
   color: var(--color-text-muted);
-  transition: color 0.45s;
 }
 .js .jobs li.is-lit {
   color: var(--color-text);

@@ -1,12 +1,13 @@
-import { BAR, CAP, COUNTER, GAPS, LETTERS, ORIGIN, UNIT } from './letters'
+import { BAR, CAP, GAPS, LETTERS, ORIGIN, UNIT } from './letters'
 import {
   type Beam,
-  counterLight,
+  counterOpen,
   HOLD,
   INSIDE,
   ramp,
   shots,
   smoothstep,
+  whiteWipe,
   wordWipe,
 } from './timeline'
 
@@ -38,7 +39,6 @@ export class Word {
   private ctx: CanvasRenderingContext2D
   private paths = LETTERS.map((l) => new Path2D(l.path))
   private bar = new Path2D(BAR)
-  private counter = new Path2D(COUNTER)
   private base: { x: number; y: number }[] = []
   private away: { x: number; y: number }[] = []
   private times: number[] = []
@@ -160,15 +160,31 @@ export class Word {
       return
     }
 
-    if (reveal < 1) this.clipped(reveal, strips, () => this.letters(x, y, scale, apart, ink))
-    else this.letters(x, y, scale, apart, ink)
-
-    const glow = t < INSIDE ? counterLight(t) : 0
-    if (glow > 0) {
-      ctx.globalAlpha = glow
-      this.shape(this.counter, 1, x, y, scale, apart, SAND)
-      ctx.globalAlpha = 1
+    const open = t < INSIDE ? counterOpen(t) : 0
+    if (open > 0) {
+      // Dessiné sous le O et un peu plus large que son vide (15 unités) : aucun filet noir entre les deux.
+      const o = this.place(1, apart)
+      ctx.beginPath()
+      ctx.arc(
+        width / 2 + (o.x - x) * scale,
+        height / 2 + (o.y - y) * scale,
+        open * 16 * UNIT * scale,
+        0,
+        Math.PI * 2,
+      )
+      ctx.fillStyle = SAND
+      ctx.fill()
     }
+
+    const white = whiteWipe(t)
+    if (reveal < 1) this.clipped(reveal, strips, () => this.letters(x, y, scale, apart, BLACK))
+    else if (white < 1) {
+      this.letters(x, y, scale, apart, BLACK)
+      this.clipped(white, strips, () => {
+        ctx.clearRect(0, 0, width, height)
+        this.letters(x, y, scale, apart, ink)
+      })
+    } else this.letters(x, y, scale, apart, ink)
   }
 
   /** L'écran de passage : un rideau noir tombe (`cover`), le nom s'écrit de gauche à droite jusqu'à `written`,

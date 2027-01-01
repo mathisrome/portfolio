@@ -692,8 +692,11 @@ function updateDom(raw: number, t: number, ready: boolean) {
   else delete root.dataset.theme
   // Sur l'accueil, le menu s'écrit en entier ; en le quittant, il redevient R O M E.
   setHome(!tall && t < 0.5)
-  // Hors du passage dans le O, le fond est uni : les deux liens de droite gardent le même blanc.
-  root.classList.toggle('is-plain', !isLight(t) && (t < 2.35 || t > 6.5) && !(t > 12.5 && t < 15.2))
+  // Hors du passage dans le O et des bandes qui vont au sable ou en viennent, le fond est uni et sombre : les deux liens de droite gardent le même blanc.
+  root.classList.toggle(
+    'is-plain',
+    t < 2.35 || (t > 7.85 && t < 10.6) || (t > 13.35 && t < 14.35) || t > 19,
+  )
   root.classList.toggle('in-work', t >= WORK[0] && t <= WORK[1] && !leaving)
   for (const { name, items } of sequences) {
     const isJobs = name === 'job'
@@ -828,6 +831,7 @@ function tick(now: number) {
       veil.hidden = true
     }
   }
+  root.classList.toggle('is-passing', passage !== null)
   const key = `${beam.force > 0.01 ? beam.x.toFixed(1) : ''} ${raw.toFixed(4)} ${t.toFixed(4)} ${intro.toFixed(4)}`
   const moved = key !== previous
   if (moved) {
