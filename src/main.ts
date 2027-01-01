@@ -619,10 +619,13 @@ const bar = document.createElement('div')
 bar.className = 'coral'
 bar.innerHTML = glyph(0, coral)
 header.after(bar)
+const initial = header.querySelector('.letter svg')!
 function placeBar() {
-  const r = header.querySelector('.letter svg')!.getBoundingClientRect()
+  const r = initial.getBoundingClientRect()
   bar.style.cssText = `left: ${r.left}px; top: ${r.top}px; width: ${r.width}px; height: ${r.height}px`
 }
+// Le R change de taille entre l'accueil et R O M E, et avec la taille de texte du visiteur.
+new ResizeObserver(placeBar).observe(initial)
 let width = 0
 let height = 0
 let strips = 24
@@ -664,7 +667,6 @@ function setHome(on: boolean, now = false) {
   const apply = () => {
     root.classList.toggle('is-home', on)
     headerNav.classList.remove('is-fading')
-    placeBar()
   }
   // Tant que le menu est caché (ouverture, page défilante), il change de forme aussitôt.
   if (now || reduced.matches || !root.classList.contains('is-open')) return apply()
