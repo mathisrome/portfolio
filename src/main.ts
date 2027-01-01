@@ -467,7 +467,7 @@ jobs.forEach((button, i) => {
 document.querySelector('.open')!.addEventListener('click', openMenu)
 
 /* La ligne de progression est découpée par chapitre ; à la souris, chaque morceau y mène. */
-const marks = document.querySelector('.marks')!
+const marks = document.querySelector<HTMLElement>('.marks')!
 CHAPTERS.forEach(([id, from], i) => {
   const start = i ? from : 0
   const mark = document.createElement('a')
@@ -711,7 +711,7 @@ function updateDom(raw: number, t: number, ready: boolean) {
     el.classList.toggle('is-on', ready && here)
   }
   root.classList.toggle('is-open', intro > 0.86)
-  root.style.setProperty('--progress', (raw / LENGTH).toFixed(4))
+  marks.style.setProperty('--progress', (raw / LENGTH).toFixed(4))
   if (isLight(t)) root.dataset.theme = 'light'
   else delete root.dataset.theme
   // Sur l'accueil, le menu s'écrit en entier ; en le quittant, il redevient R O M E.
