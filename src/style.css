@@ -798,7 +798,7 @@ header nav .letter[data-accent]::after {
 /* L'arche de la marque cadre la photo, une seule fois sur le site. Elle s'arrête au haut des lettres. */
 .js .panel--portrait {
   /* Opaque jusqu'au haut des lettres, le portrait s'efface juste derrière : rien ne traîne entre elles. */
-  --sunk: calc(var(--h, 20vh) * 0.2);
+  --sunk: calc(var(--h, 20vh) * 0.12);
   --foot: calc(var(--y, 60vh) + var(--sunk));
   --right: var(--r, var(--edge)); /* Le bord droit du nom, même sur un écran très large. */
   --wide: min(60vw, (var(--foot) - 7rem) * 1.61);
@@ -807,7 +807,7 @@ header nav .letter[data-accent]::after {
   content: '';
   position: absolute;
   right: calc(var(--right) + var(--wide) * 0.21);
-  bottom: calc(100% - var(--y, 60vh));
+  bottom: calc(100% - var(--y, 60vh) - 1px);
   width: calc(var(--wide) * 0.58);
   height: calc(var(--wide) * 0.65 - var(--sunk));
   border-radius: 100vw 100vw 0 0;
@@ -2027,8 +2027,8 @@ header button,
     line-height: 1.38;
   }
   .js .screen {
-    -webkit-mask: linear-gradient(var(--gris-950) 88%, transparent);
-    mask: linear-gradient(var(--gris-950) 88%, transparent);
+    -webkit-mask: linear-gradient(var(--gris-950) 86%, transparent);
+    mask: linear-gradient(var(--gris-950) 86%, transparent);
   }
   .jobs {
     font-size: 1rem;
