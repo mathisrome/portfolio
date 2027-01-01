@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Mathis Rome, développeur Symfony</title>
     <meta name="description" content="Mathis Rome, développeur Symfony à Lyon. Je crée des applications web en PHP. Découvrez mes projets, Axignis et Pantry Stock, ainsi que mon parcours." />
-    <meta name="theme-color" content="#121212" />
+    <meta name="theme-color" content="#1e1d1c" />
     <link rel="canonical" href="%VITE_SITE_URL%/" />
     <meta property="og:title" content="Mathis Rome, développeur Symfony" />
     <meta property="og:description" content="Développeur Symfony à Lyon, je crée des applications web en PHP. Découvrez mes projets, Axignis et Pantry Stock, ainsi que mon parcours." />
@@ -16,9 +16,10 @@
     <meta property="og:image" content="%VITE_SITE_URL%/partage.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ROME, en lettres blanches sur un costume rayé noir" />
+    <meta property="og:image:alt" content="ROME, en lettres claires avec une barre corail dans le R, sur un costume rayé noir" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Fiche lue par Google : qui est Mathis Rome, son métier, ses profils. -->
     <script type="application/ld+json">
       {
@@ -37,11 +38,11 @@
     </script>
     <script>document.documentElement.classList.add('js')</script>
     <!-- Rien ne s'affiche avant la mise en forme : sinon la page brute, photo comprise, apparaît un instant. -->
-    <style>html { background: #121212; } .js .stage { visibility: hidden; }</style>
+    <style>html { background: #1e1d1c; } .js .stage { visibility: hidden; }</style>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <a class="skip" href="#contenu">Aller au contenu</a>
+    <a class="skip" data-theme="dark" href="#contenu">Aller au contenu</a>
     <div class="stage">
       <canvas id="etoffe" aria-hidden="true"></canvas>
       <canvas id="nom" aria-hidden="true"></canvas>
@@ -57,7 +58,7 @@
       </header>
 
       <!-- Sur téléphone, toucher R O M E ouvre le menu en grand : les initiales y composent toujours le nom. -->
-      <dialog class="menu" aria-label="Menu">
+      <dialog class="menu" data-theme="dark" aria-label="Menu">
         <button type="button" class="close">Fermer</button>
         <nav aria-label="Menu">
           <a href="#rencontre">Rencontre<small>Qui je suis</small></a>

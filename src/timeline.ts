@@ -133,8 +133,8 @@ export function shots(portrait: boolean): Shot[] {
     word(0.4, p ? -0.06 : -0.02),
     // Le nom descend et sert d'appui au portrait.
     // Sur un écran très large, il se limite en hauteur pour laisser la place au texte.
-    word(1.15, p ? 0.13 : 0.3, 3700),
-    word(HOLD[p ? 1 : 0], p ? 0.13 : 0.3, 3700),
+    word(1.15, p ? 0.095 : 0.3, 3700),
+    word(HOLD[p ? 1 : 0], p ? 0.095 : 0.3, 3700),
     ...(p
       ? ([
           { t: 2.1, focus: 0, ox: 0, oy: -0.225, h: 4700, minW: 2150, apart: 1, side: 'left' },
@@ -142,12 +142,13 @@ export function shots(portrait: boolean): Shot[] {
         ] as Shot[])
       : []),
     { t: p ? 3.2 : 3.35, focus: 1, ox: 0, oy: 0, h: p ? 3600 : 2200, minW: 2300, apart: 1 },
-    { t: INSIDE, focus: 1, ox: 0, oy: 0, h: p ? 640 : 400, minW: 0, apart: 1 },
+    // Le vide du O est un cercle de 859 unités : l'écran entier doit y tenir, coins compris.
+    { t: INSIDE, focus: 1, ox: 0, oy: 0, h: p ? 600 : 300, minW: 0, apart: 1 },
     ...((p
       ? [
-          { t: 14.3, focus: 2, ox: 0, oy: -0.29, h: 8000, minW: 3700, apart: 1, side: 'left' },
-          { t: 15.2, focus: 2, ox: 0, oy: -0.29, h: 8000, minW: 3700, apart: 1, side: 'left' },
-          { t: 18, focus: 2, ox: 0, oy: -0.29, h: 7800, minW: 3600, apart: 1, side: 'left' },
+          { t: 14.3, focus: 2, ox: 0, oy: -0.312, h: 10400, minW: 4800, apart: 2, side: 'left' },
+          { t: 15.2, focus: 2, ox: 0, oy: -0.312, h: 10400, minW: 4800, apart: 2, side: 'left' },
+          { t: 18, focus: 2, ox: 0, oy: -0.312, h: 10200, minW: 4700, apart: 2, side: 'left' },
         ]
       : ([
           {

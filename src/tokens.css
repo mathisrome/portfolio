@@ -1,0 +1,168 @@
+/*
+  Identité visuelle de Mathis Rome.
+
+  Gris    : les neutres, légèrement chauds. Ni noir pur ni blanc pur :
+            les extrêmes sont --gris-950 et --gris-0.
+  Corail  : la couleur de marque. Une seule valeur, identique sur fond clair
+            et sur fond sombre, jamais éclaircie. Dans le logo, c'est la barre du R.
+  Sable   : un beige chaud, proche des gris. Un fond, jamais un bouton.
+
+  Contrastes : WCAG AAA. 7:1 pour le texte courant, 4,5:1 pour le grand texte.
+
+  Thème sombre par défaut. Thème clair : <html data-theme="light">.
+  Ce fichier nomme la police sans la charger : Hanken Grotesk est dans fonts/,
+  ou sur Fontsource.
+*/
+
+:root {
+  /* Gris */
+  --gris-0: #f7f5f1;
+  --gris-50: #efece6;
+  --gris-100: #e2ded6;
+  --gris-200: #ccc7be;
+  --gris-300: #a8a39a;
+  --gris-400: #8b867e;
+  --gris-500: #6a665f;
+  --gris-600: #4f4b46;
+  --gris-700: #3b3835;
+  --gris-800: #2e2c2a;
+  --gris-900: #282624;
+  --gris-950: #1e1d1c;
+
+  /* Corail, primaire. La valeur « survol » ne sert qu'à l'état survolé. */
+  --corail: #f25c4a;
+  --corail-survol: #ff7a69;
+
+  /* Sable, secondaire */
+  --sable: #d6cbb8;
+
+  /* Typographie. Une seule police, pour les titres comme pour le texte. */
+  --font-display: var(--font-body);
+  --font-body: 'Hanken Grotesk Variable', 'Hanken Grotesk', 'Helvetica Neue', arial, sans-serif;
+
+  /* Échelle : base 16 px, rapport 1,25 au-dessus de 20 px */
+  --text-xs: 0.8125rem; /* 13 */
+  --text-sm: 0.875rem; /* 14 */
+  --text-base: 1rem; /* 16 */
+  --text-lg: 1.25rem; /* 20 */
+  --text-xl: 1.5625rem; /* 25 */
+  --text-2xl: 1.9375rem; /* 31 */
+  --text-3xl: 2.4375rem; /* 39 */
+  --text-4xl: 3.0625rem; /* 49 */
+
+  /* Texte foncé posé sur le corail (5,1:1) : 19 px gras au minimum, le seuil du
+     « grand texte » qui le rend conforme AAA. */
+  --text-on-primary: 1.1875rem;
+  --weight-on-primary: 700;
+  --leading-tight: 1.1;
+  --leading-body: 1.55;
+  --weight-body: 400;
+  --weight-strong: 600;
+  /* Titres calés sur le logo : son trait fait 18,8 % de la hauteur des lettres,
+     celui de Hanken Grotesk 700 en fait 18,6 %. */
+  --weight-display: 700;
+  --tracking-display: 0.02em; /* titres en capitales, aérés comme le logo */
+
+  /* Espacements, grille de 8 px. 4 px est un demi-pas, pour l'intérieur des composants. */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-4: 1rem; /* 16 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+  --space-24: 6rem; /* 96 */
+
+  /* Hauteur et largeur d'un élément cliquable : 44 px, la taille par défaut d'Apple
+     sur iPhone. Entre deux boutons voisins, 16 px (Apple conseille environ 12). */
+  --size-control: 2.75rem;
+
+  /* Rayons des groupes d'iOS 26, 1 pt = 1 px CSS. Mesure tierce sur iOS 26.5, pas un
+     chiffre publié par Apple : github.com/JarX-Concepts/react-native-platform-components/pull/193
+     Règle concentrique : rayon intérieur = rayon extérieur - marge intérieure,
+     soit 26 - 16 = 10. */
+  --radius-group: 26px; /* cartes, groupes */
+  --radius-inner: 10px; /* champs et blocs, dans un groupe à 16 px du bord */
+  --radius-capsule: 999px; /* boutons, toujours avec corner-shape: round */
+  --corner-shape: round;
+}
+
+/* Texte courant à 17 px sur mobile, la taille par défaut d'Apple sur iPhone. */
+@media (width < 48rem) {
+  :root {
+    --text-base: 1.0625rem;
+  }
+}
+
+/* Coins continus d'Apple. La courbe commence plus loin du coin : à rayon égal,
+   elle occupe 1,528 fois la longueur d'un arc de cercle. Les navigateurs sans
+   corner-shape gardent l'arrondi classique ci-dessus.
+   Usage : border-radius: var(--radius-group); corner-shape: var(--corner-shape); */
+@supports (corner-shape: superellipse(1.7)) {
+  :root {
+    --radius-group: calc(26px * 1.528);
+    --radius-inner: calc(10px * 1.528);
+    --corner-shape: superellipse(1.7);
+  }
+}
+
+/* Rôles : ce sont ces variables que les composants utilisent. */
+
+/* Identiques dans les deux thèmes */
+:root {
+  --color-primary: var(
+    --corail
+  ); /* aplats et accents. 5,1:1 sur fond sombre, 3:1 sur fond clair : pas de texte courant */
+
+  --color-primary-hover: var(--corail-survol);
+  --color-on-primary: var(--gris-950);
+  --color-secondary: var(--sable); /* fond de section ou d'image */
+  --color-on-secondary: var(--gris-950);
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: var(--gris-950);
+  --color-surface: var(--gris-900);
+  --color-text: var(--gris-50);
+  --color-text-muted: var(--gris-200);
+  --color-line: var(--gris-700); /* séparateur décoratif */
+  --color-control: var(--gris-400); /* contour de champ, 3:1 minimum */
+  --color-focus: var(--color-text);
+  --color-button: var(--color-text); /* bouton principal, neutre */
+  --color-button-hover: var(--color-text-muted);
+  --color-on-button: var(--color-bg);
+  --color-success: #80dba2;
+  --color-success-soft: #10291b;
+  --color-warning: #f5c761;
+  --color-warning-soft: #30230a;
+  --color-danger: #ffa270;
+  --color-danger-soft: #3a1a0c;
+  --color-info: #a2c6e2;
+  --color-info-soft: #172a3e;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: var(--gris-0);
+  --color-surface: var(--gris-50);
+  --color-text: var(--gris-950);
+  --color-text-muted: var(--gris-600);
+  --color-line: var(--gris-200);
+  --color-control: var(--gris-500);
+  --color-focus: var(--color-text);
+  --color-button: var(--color-text); /* bouton principal, neutre */
+  --color-button-hover: var(--color-text-muted);
+  --color-on-button: var(--color-bg);
+  --color-success: #125130;
+  --color-success-soft: #e2f5e9;
+  --color-warning: #644304;
+  --color-warning-soft: #fdf1d3;
+  --color-danger: #7c2f08;
+  --color-danger-soft: #fdebdd;
+  --color-info: #294b6b;
+  --color-info-soft: #e4f0fa;
+}
