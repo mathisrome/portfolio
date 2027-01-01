@@ -693,7 +693,10 @@ function updateDom(raw: number, t: number, ready: boolean) {
   // Sur l'accueil, le menu s'écrit en entier ; en le quittant, il redevient R O M E.
   setHome(!tall && t < 0.5)
   // Hors du passage dans le O, le fond est uni : les deux liens de droite gardent le même blanc.
-  root.classList.toggle('is-plain', !isLight(t) && (t < 2.35 || t > 6.5) && !(t > 12.5 && t < 15.2))
+  root.classList.toggle(
+    'is-plain',
+    !isLight(t) && (t < 2.35 || t > 7.85) && !(t > 12.5 && t < 15.2),
+  )
   root.classList.toggle('in-work', t >= WORK[0] && t <= WORK[1] && !leaving)
   for (const { name, items } of sequences) {
     const isJobs = name === 'job'
