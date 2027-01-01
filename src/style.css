@@ -24,6 +24,15 @@
   --small: clamp(0.92rem, 0.88rem + 0.14vw, 1.04rem);
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
   --fade: linear-gradient(var(--gris-950) 78%, transparent);
+  --accent: var(--color-primary);
+}
+/* Les scènes claires sont sur le sable. Le corail n'y ressort pas assez (2:1) : l'accent y est foncé. */
+:root[data-theme='light'] {
+  --color-bg: var(--color-secondary);
+  --color-text: var(--color-on-secondary);
+  --color-text-muted: var(--gris-900);
+  --color-control: var(--gris-600);
+  --accent: var(--color-text);
 }
 
 *,
@@ -270,9 +279,9 @@ html:not(.js) #passage {
   clip-path: inset(-2rem 100% -100vh -2rem);
   transition: clip-path 1s var(--ease);
 }
-/* Sur la popeline (--gris-0), la différence avec ce gris donne exactement --gris-950. */
+/* Sur le sable, la différence avec cette teinte donne exactement --gris-950. */
 .js[data-theme='light'] header {
-  color: #d9d8d5;
+  color: #b8ae9c;
 }
 .js.is-open header {
   clip-path: inset(-2rem -2rem -100vh -2rem);
@@ -458,7 +467,10 @@ header nav .letter[data-accent]::after {
   opacity: 0.7;
 }
 [data-theme='light'] header nav:has(.is-shown) .letter {
-  opacity: 0.8;
+  opacity: 0.92;
+}
+[data-theme='light'] header nav .name::after {
+  opacity: 0.9;
 }
 .js header nav:has(.is-shown) .is-shown .letter {
   opacity: 1;
@@ -497,7 +509,7 @@ header nav .letter[data-accent]::after {
   opacity: 0.3;
 }
 .js .marks a::after {
-  background: var(--color-primary);
+  background: var(--accent);
   transform: scaleX(clamp(0, (var(--progress, 0) - var(--from)) / var(--share), 1));
   transform-origin: left;
 }
@@ -560,10 +572,12 @@ header nav .letter[data-accent]::after {
   }
 }
 /* Le portrait sort de derrière le nom, de bas en haut, sans quitter son rebord. */
+.js .panel--portrait::before,
 .js .panel--portrait > * {
   clip-path: inset(100% -1em -1em);
   transition: clip-path 0.25s cubic-bezier(0.55, 0, 1, 0.45);
 }
+.js .panel--portrait.is-on::before,
 .js .panel--portrait.is-on > * {
   clip-path: inset(-50vh -1em -1em);
   transition: clip-path 1.1s var(--ease) 0.1s;
@@ -668,19 +682,43 @@ header nav .letter[data-accent]::after {
 .more {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 2.2rem;
+  align-items: center;
+  gap: 16px;
 }
 .js .panel--end .more {
   grid-area: 1 / 2;
 }
-button.link {
-  padding: 0;
-  border: 0;
+/* Boutons de la marque, en capsule : contour pour le secondaire, plein et neutre pour le principal. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.25em;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-capsule);
   background: none;
   color: inherit;
   font: inherit;
-  font-weight: 500;
+  font-weight: var(--weight-strong);
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.button--main {
+  border-color: var(--color-button);
+  background: var(--color-button);
+  color: var(--color-on-button);
+}
+@media (hover: hover) {
+  .button:hover {
+    border-color: currentcolor;
+  }
+  .button--main:hover {
+    border-color: var(--color-button-hover);
+    background: var(--color-button-hover);
+  }
 }
 [hidden] {
   display: none;
@@ -750,15 +788,32 @@ button.link {
   overflow: hidden;
   pointer-events: none;
 }
-.js .panel--portrait img {
-  --foot: calc(var(--y, 60vh) + var(--h, 20vh) * 0.45);
+/* L'arche de la marque cadre la photo, une seule fois sur le site. Elle s'arrête au haut des lettres. */
+.js .panel--portrait {
+  /* Opaque jusqu'au haut des lettres, le portrait s'efface juste derrière : rien ne traîne entre elles. */
+  --sunk: calc(var(--h, 20vh) * 0.2);
+  --foot: calc(var(--y, 60vh) + var(--sunk));
+  --right: var(--edge);
+  --wide: min(60vw, (var(--foot) - 7rem) * 1.61);
+}
+.js .panel--portrait::before {
+  content: '';
   position: absolute;
-  right: var(--edge);
+  right: calc(var(--right) + var(--wide) * 0.21);
+  bottom: calc(100% - var(--y, 60vh));
+  width: calc(var(--wide) * 0.58);
+  height: calc(var(--wide) * 0.65 - var(--sunk));
+  border-radius: 100vw 100vw 0 0;
+  background: var(--color-secondary);
+}
+.js .panel--portrait img {
+  position: absolute;
+  right: var(--right);
   bottom: calc(100% - var(--foot));
-  width: min(60vw, (var(--foot) - 4rem) * 1.61);
+  width: var(--wide);
   max-width: none;
-  -webkit-mask: var(--fade);
-  mask: var(--fade);
+  -webkit-mask: linear-gradient(var(--gris-950) calc(100% - var(--sunk)), transparent);
+  mask: linear-gradient(var(--gris-950) calc(100% - var(--sunk)), transparent);
 }
 /* Posé juste au-dessus des lettres, quelle que soit la fenêtre. */
 .js .panel--meet {
@@ -834,7 +889,15 @@ button.link {
 }
 .works a[aria-current] {
   color: var(--color-text);
-  border-color: currentcolor;
+}
+/* La page en cours porte la barre du logo. */
+.works a[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  border-radius: 0 var(--radius-capsule) var(--radius-capsule) 0;
+  background: var(--accent);
 }
 html:not(.js) .works {
   display: none;
@@ -971,12 +1034,12 @@ html:not(.js) .details li + li {
   font: inherit;
   letter-spacing: inherit;
   cursor: pointer;
-  text-decoration: underline transparent 1px;
+  text-decoration: underline transparent 3px;
   text-underline-offset: 0.28em;
   transition: text-decoration-color 0.45s;
 }
 .js .phases .is-lit button {
-  text-decoration-color: currentcolor;
+  text-decoration-color: var(--accent);
 }
 .js .details {
   display: grid;
@@ -1589,11 +1652,7 @@ header button,
 .menu .profiles {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.1rem 1.6rem;
-}
-.menu .link {
-  padding-block: 0.7rem;
-  margin-block: -0.7rem;
+  gap: 16px;
 }
 
 @media (aspect-ratio <= 9 / 10) {
@@ -1604,9 +1663,9 @@ header button,
     width: auto;
     font-size: inherit;
   }
-  .js .panel--portrait img {
-    right: -24vw;
-    width: min(142vw, (var(--foot) - 4rem) * 1.668);
+  .js .panel--portrait {
+    --right: calc((100vw - var(--wide)) / 2);
+    --wide: min(150vw, (var(--foot) - 6rem) * 1.6);
   }
   .js .out a {
     display: none;
@@ -1632,7 +1691,6 @@ header button,
   }
   .js .panel--end .more {
     grid-area: auto;
-    gap: 1.1rem 1.6rem;
   }
   .js .panel--hero {
     display: block;
@@ -1952,8 +2010,7 @@ header button,
   }
 }
 
-/* À partir de 380 × 660 px, le texte courant reste à 17 px. Le parcours ouvre deux périodes à la fois :
-   à cette taille, il ne tiendrait pas dans la scène. */
+/* À partir de 380 × 660 px, le texte courant reste à 17 px. */
 @media (aspect-ratio <= 9 / 10) and (660px <= height <= 880px) and (380px <= width <= 599px) {
   :root {
     --small: 0.82rem;
@@ -1967,14 +2024,10 @@ header button,
     mask: linear-gradient(var(--gris-950) 88%, transparent);
   }
   .jobs {
-    gap: 0.4rem;
-    font-size: 0.87rem;
+    font-size: 1rem;
   }
   .js .panel--meet dl {
     font-size: var(--small);
-  }
-  .js .panel--jobs h2 {
-    font-size: 1.35rem;
   }
   .count :is(tbody, tfoot) :is(th, td) {
     padding-block: 0.25rem;

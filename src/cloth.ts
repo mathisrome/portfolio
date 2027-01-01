@@ -4,7 +4,7 @@ const VERTEX = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'
 
 /**
  * L'étoffe : un champ de plis, éclairé de côté, sur lequel on tisse
- * un veston rayé, du satin, de la popeline ou un chevron anthracite. Uniquement les gris de la marque, légèrement chauds.
+ * un veston rayé, du satin, de la popeline ou un chevron anthracite. Uniquement les gris de la marque, et le sable pour la popeline.
  */
 const FRAGMENT = /* glsl */ `
 precision highp float;
@@ -13,6 +13,7 @@ uniform vec2 uLight; uniform vec3 uBeam; uniform float uDpr;
 // --gris-950 et --gris-0, les deux extrêmes de tokens.css.
 const vec3 INK = vec3(30., 29., 28.) / 255.;
 const vec3 PAPER = vec3(247., 245., 241.) / 255.;
+const vec3 SAND = vec3(214., 203., 184.) / 255.; // --sable
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -116,10 +117,10 @@ vec3 fabric(float kind, vec2 px, vec2 q, float h, vec3 n){
     float sheen = pow(gloss, 22.) * .058 + pow(gloss, 120.) * .024;
     return vec3((.006 + diffuse * .018 + sheen) * beam(c));
   }
-  // Popeline blanche : le seul moment blanc.
+  // Popeline sable : le fond des scènes claires.
   if (kind > 1.5 && kind < 2.5) {
     float shade = mix(1., .9 + .13 * diffuse / .8, uCalm);
-    return PAPER * min(shade, 1.) + (hash(floor(px)) - .5) * .008;
+    return SAND * min(shade, 1.) + (hash(floor(px)) - .5) * .008;
   }
   // Anthracite en gros plan, derrière les projets.
   if (kind > 2.5) {

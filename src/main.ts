@@ -9,7 +9,7 @@ import {
   INSIDE,
   isLight,
   jobRest,
-  JOBS,
+  jobsAt,
   LENGTH,
   PACE,
   PANELS,
@@ -60,13 +60,8 @@ const meet = document.getElementById('rencontre')!
 const portrait = document.getElementById('portrait')!
 const sides = [...document.querySelectorAll<HTMLAnchorElement>('[data-side]')]
 /** Les suites d'étapes : le scroll en éclaire une à la fois. */
-const sequences = (
-  [
-    ['phase', PHASES],
-    ['job', JOBS],
-  ] as const
-).map(([name, at]) => ({
-  at,
+const sequences = (['phase', 'job'] as const).map((name) => ({
+  name,
   items: [...document.querySelectorAll<HTMLElement>(`[data-${name}]`)].map((el) => ({
     el,
     rank: Number(el.dataset[name]),
@@ -140,7 +135,7 @@ function through(from: number, to: number) {
   const O = INSIDE - 0.55
   if (Math.min(from, to) > O - 0.5 || Math.max(from, to) < O + 0.5 || Math.abs(to - from) > 5.1)
     return null
-  // Temps cumulé pour atteindre chaque point du trajet : plus long dans la chute, bref une fois l'écran blanc.
+  // Temps cumulé pour atteindre chaque point du trajet : plus long dans la chute, bref une fois l'écran couvert.
   const fall = INSIDE - 0.35
   const spent = [0]
   for (let i = 1; i <= 200; i++) {
@@ -436,20 +431,22 @@ menu.querySelector('.close')!.addEventListener('click', () => closeMenu())
 for (const type of ['touchstart', 'touchmove', 'wheel', 'keydown'])
   menu.addEventListener(type, (e) => e.stopPropagation(), { passive: true })
 
-// Le défilement ouvre les périodes deux par deux ; un clic ouvre ou referme la période touchée.
+// Le défilement ouvre les périodes deux par deux, ou une par une en hauteur ; un clic ouvre ou referme la période touchée.
 const jobs = [...document.querySelectorAll<HTMLButtonElement>('.jobs button')]
 const closed = new Set<number>()
 let jobsRank = 0
+/** Le temps où s'ouvre une période : deux par deux, ou une par une en hauteur. */
+const jobRank = (i: number) => (tall ? i + 1 : Number(jobs[i].closest('li')!.dataset.job))
 /** La période cliquée, quand elle est dans l'autre moitié : elle seule s'ouvre. */
 let only: number | null = null
 jobs.forEach((button, i) => {
   const row = button.closest('li')!
   row.addEventListener('click', (e) => {
     if (flat || passage || (e.target as Element).closest('p')) return
-    const rank = Number(row.dataset.job)
+    const rank = jobRank(i)
     if (rank !== jobsRank) {
       only = i
-      return glide(jobRest(rank - 1))
+      return glide(jobRest(rank - 1, tall))
     }
     if (!closed.delete(i)) closed.add(i)
     previous = ''
@@ -698,9 +695,11 @@ function updateDom(raw: number, t: number, ready: boolean) {
   // Hors du passage dans le O, le fond est uni : les deux liens de droite gardent le même blanc.
   root.classList.toggle('is-plain', !isLight(t) && (t < 2.35 || t > 6.5) && !(t > 12.5 && t < 15.2))
   root.classList.toggle('in-work', t >= WORK[0] && t <= WORK[1] && !leaving)
-  for (const { at, items } of sequences) {
+  for (const { name, items } of sequences) {
+    const isJobs = name === 'job'
+    const at: readonly number[] = isJobs ? jobsAt(tall) : PHASES
     const current = at.filter((start) => raw >= start).length || 1
-    if (at === JOBS && current !== jobsRank) {
+    if (isJobs && current !== jobsRank) {
       jobsRank = current
       closed.clear()
       if (only !== null)
@@ -709,8 +708,9 @@ function updateDom(raw: number, t: number, ready: boolean) {
         })
       only = null
     }
-    for (const [i, { el, rank, toggle, step }] of items.entries()) {
-      const open = rank === current && !(at === JOBS && closed.has(i))
+    for (const [i, { el, rank: fixed, toggle, step }] of items.entries()) {
+      const rank = isJobs ? jobRank(i) : fixed
+      const open = rank === current && !(isJobs && closed.has(i))
       el.classList.toggle('is-lit', open)
       toggle?.setAttribute('aria-expanded', String(open))
       if (step) setAttr(step, 'aria-current', rank === current ? 'step' : null)
