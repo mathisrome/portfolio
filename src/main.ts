@@ -603,6 +603,7 @@ function flatten(on: boolean) {
   for (const button of jobs) button.disabled = on
   quiet()
   passage = null
+  const moving = flight !== null
   flight = null
   veil.hidden = true
   root.classList.toggle('js', !on)
@@ -622,6 +623,7 @@ function flatten(on: boolean) {
     for (const { items } of sequences) for (const { el } of items) el.classList.add('is-lit')
     reading = id ?? 'accueil'
     if (reading !== 'accueil') document.getElementById(reading)!.scrollIntoView()
+    else if (moving) scrollTo(0, 0)
   } else {
     intro = 1
     width = 0
