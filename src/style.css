@@ -1027,6 +1027,10 @@ html:not(.js) .details li + li {
 }
 .js .phases li {
   color: var(--color-text-muted);
+}
+/* Seulement dans la scène affichée : quand le fond passe du noir au sable, le texte change d'un coup avec lui. */
+.js .is-on .phases li,
+.js .is-on .jobs li {
   transition: color 0.45s;
 }
 .js .phases li.is-lit,
@@ -1485,7 +1489,6 @@ html:not(.js) .flow .side {
   display: grid;
   grid-template-columns: 7.5em 1fr;
   column-gap: 1.2rem;
-  transition: color 0.45s;
 }
 /* Les postes sont des entrées de liste à déplier, pas des titres de scène : ils restent en minuscules. */
 .jobs h3 {
@@ -1541,7 +1544,6 @@ html:not(.js) .flow .side {
 /* Tout le parcours reste en vue ; le scroll en ouvre une moitié, puis l'autre. */
 .js .jobs li {
   color: var(--color-text-muted);
-  transition: color 0.45s;
 }
 .js .jobs li.is-lit {
   color: var(--color-text);

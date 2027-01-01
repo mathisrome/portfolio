@@ -62,7 +62,7 @@ export const wordWipe = (t: number) => (t < INSIDE ? 1 : ramp(t, ...OUT))
 /** Le sable s'ouvre en disque dans le O, à bord net : en fondu sur le noir, il virerait au gris. */
 /** Part du nom redevenue blanche, entre le sable de Métier et le veston de la fin. */
 export const whiteWipe = (t: number) => (t < INSIDE ? 1 : ramp(t, ...HOME))
-export const counterOpen = (t: number) => smoothstep(ramp(t, 2.7, 3.3))
+export const counterOpen = (t: number) => smoothstep(ramp(t, 2.95, 3.5))
 export const isLight = (t: number) =>
   (t >= WORK[0] && t < 7.5) || (t > 10.95 && t < 12.95) || (t > 14.7 && t < 18.55)
 
