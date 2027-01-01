@@ -1955,9 +1955,23 @@ header button,
 /* À partir de 380 × 660 px, le texte courant reste à 17 px. Le parcours ouvre deux périodes à la fois :
    à cette taille, il ne tiendrait pas dans la scène. */
 @media (aspect-ratio <= 9 / 10) and (660px <= height <= 880px) and (380px <= width <= 599px) {
+  :root {
+    --small: 0.82rem;
+  }
+  /* La capture d'Axignis montre deux rangées de cartes entières. */
+  .js .panel--shot p {
+    line-height: 1.38;
+  }
+  .js .screen {
+    -webkit-mask: linear-gradient(var(--gris-950) 88%, transparent);
+    mask: linear-gradient(var(--gris-950) 88%, transparent);
+  }
   .jobs {
     gap: 0.4rem;
     font-size: 0.87rem;
+  }
+  .js .panel--meet dl {
+    font-size: var(--small);
   }
   .js .panel--jobs h2 {
     font-size: 1.35rem;
