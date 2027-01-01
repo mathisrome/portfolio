@@ -37,8 +37,5 @@ export const LETTERS = [
 /** La barre du R, seule touche de corail du logo. */
 export const BAR = 'M8 23H34A3 3 0 0 1 34 29H8Z'
 
-/** Le vide du O : c'est par là que l'on entre dans les projets. */
-export const COUNTER = 'M88 17A15 15 0 0 0 88 47A15 15 0 0 0 88 17Z'
-
 /** Les espaces du logo : R-O, O-M, M-E. */
 export const GAPS = [12, 12, 16]
